@@ -1,0 +1,85 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  config:
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:.env[.properties]
+  application:
+    name: car-user-manual-assistant
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/car_manual_db}
+    username: ${DB_USERNAME:carmanual}
+    password: ${DB_PASSWORD:carmanual_secret}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  ai:
+    # Switch cleanly between "ollama" (100% free local) and "openai" (OpenAI API)
+    model:
+      chat: ${AI_PROVIDER:ollama}
+      embedding: ${AI_PROVIDER:ollama}
+
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${OLLAMA_CHAT_MODEL:llama3.2:3b}
+          temperature: 0.1
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
+
+    openai:
+      api-key: ${OPENAI_API_KEY:not-configured}
+      chat:
+        options:
+          model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
+          temperature: 0.1
+      embedding:
+        options:
+          model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+
+    vectorstore:
+      chroma:
+        client:
+          host: ${CHROMA_HOST:http://localhost}
+          port: ${CHROMA_PORT:8000}
+        collection-name: ${CHROMA_COLLECTION:car_manuals_collection}
+        initialize-schema: true
+
+app:
+  rag:
+    corpus-base-path: ${CORPUS_BASE_PATH:../data/manuals}
+    auto-ingest-on-startup: ${AUTO_INGEST_ON_STARTUP:false}
+    chunk-size-tokens: ${RAG_CHUNK_SIZE:600}
+    min-chunk-size-chars: ${RAG_MIN_CHUNK_CHARS:180}
+    chunk-overlap-chars: ${RAG_CHUNK_OVERLAP:120}
+    top-k: ${RAG_TOP_K:5}
+    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.45}
+    max-pdf-size-bytes: 52428800
+    min-avg-chars-per-page: 30
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: car-manual-postgres
+    environment:
+      POSTGRES_DB: car_manual_db
+      POSTGRES_USER: ${DB_USERNAME:-carmanual}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-carmanual_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-carmanual} -d car_manual_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  chromadb:
+    image: chromadb/chroma:1.0.15
+    container_name: car-manual-chromadb
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/data
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+      IS_PERSISTENT: "TRUE"
+
+  # Optional local LLM & Embedding server (100% free, no API key required)
+  # Start with: docker compose --profile ollama up -d
+  ollama:
+    image: ollama/ollama:latest
+    container_name: car-manual-ollama
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  # Full containerized backend (optional; start with: docker compose --profile full up -d --build)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: car-manual-backend
+    profiles: ["full"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/car_manual_db
+      DB_USERNAME: ${DB_USERNAME:-carmanual}
+      DB_PASSWORD: ${DB_PASSWORD:-carmanual_secret}
+      CHROMA_HOST: http://chromadb
+      CHROMA_PORT: 8000
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:3b}
+      OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-not-configured}
+      CORPUS_BASE_PATH: /app/data/manuals
+      AUTO_INGEST_ON_STARTUP: "false"
+    volumes:
+      - ./data/manuals:/app/data/manuals:ro
+
+volumes:
+  postgres_data:
+  chroma_data:
+  ollama_data:

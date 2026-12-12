@@ -1,0 +1,105 @@
+[
+  {
+    "brand": "Ford",
+    "model": "Escape",
+    "year": 2022,
+    "fuelType": "Gasoline / Hybrid / Plug-In Hybrid",
+    "description": "Compact SUV - Official Ford North America Owner's Manual (English & French editions)",
+    "manuals": [
+      {
+        "title": "2022 Ford Escape Owner's Manual (EN)",
+        "relativeFilePath": "ford/ford_escape_2022_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2022-Ford-Escape-Owners-Manual-version-1_om_EN-USA_09.2-2021.pdf"
+      },
+      {
+        "title": "Manuel du proprietaire Ford Escape 2022 (FR)",
+        "relativeFilePath": "ford/ford_escape_2022_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://www.fordservicecontent.com/Ford_Content/Catalog/owner_information/2022-Ford-Escape-Owners-Manual-version-1_om_FR-CAN_09.2_2021.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Nissan",
+    "model": "Rogue",
+    "year": 2022,
+    "fuelType": "Gasoline (1.5L VC-Turbo)",
+    "description": "Compact Crossover SUV - Official Nissan USA 2022 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2022 Nissan Rogue Owner's Manual",
+        "relativeFilePath": "nissan/nissan_rogue_2022_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/rogue/2022/2022-nissan-rogue-owner-manual.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Nissan",
+    "model": "Rogue",
+    "year": 2023,
+    "fuelType": "Gasoline (1.5L VC-Turbo)",
+    "description": "Compact Crossover SUV - Official Nissan USA 2023 Owner's Manual (year-isolation comparison vehicle)",
+    "manuals": [
+      {
+        "title": "2023 Nissan Rogue Owner's Manual",
+        "relativeFilePath": "nissan/nissan_rogue_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/rogue/2023/2023-nissan-rogue-owner-manual.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Nissan",
+    "model": "Altima",
+    "year": 2023,
+    "fuelType": "Gasoline (2.5L / 2.0L VC-Turbo)",
+    "description": "Mid-size Sedan - Official Nissan USA 2023 Owner's Manual (model-isolation comparison vehicle)",
+    "manuals": [
+      {
+        "title": "2023 Nissan Altima Owner's Manual",
+        "relativeFilePath": "nissan/nissan_altima_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2023/2023-nissan-altima-owner-manual.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Mazda",
+    "model": "MX-5 Miata",
+    "year": 2022,
+    "fuelType": "Gasoline (2.0L SKYACTIV-G)",
+    "description": "Roadster Sports Car - Official Mazda USA 2022 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2022 Mazda MX-5 Owner's Manual",
+        "relativeFilePath": "mazda/mazda_mx5_2022_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.mazdausa.com/siteassets/global-resources/vehicle-resources/owner-manuals/2022/mx-5/2022-mx-5-owners-manual.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Hyundai",
+    "model": "2022 Lineup (Warranty & Maintenance)",
+    "year": 2022,
+    "fuelType": "Gasoline / Hybrid / Electric",
+    "description": "Official Hyundai USA 2022 Owner's Handbook & Warranty Information",
+    "manuals": [
+      {
+        "title": "2022 Hyundai Owner's Handbook & Warranty Information",
+        "relativeFilePath": "hyundai/hyundai_2022_owners_handbook_warranty_en.pdf",
+        "documentType": "MAINTENANCE_WARRANTY",
+        "language": "en",
+        "officialSourceUrl": "https://www.hyundaiusa.com/content/dam/hyundai/us/com/pdf/assurance/2022_Owners_Handbook_Warranty.pdf"
+      }
+    ]
+  }
+]

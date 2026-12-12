@@ -1,0 +1,30 @@
+# Copyrighted official automaker PDF manuals MUST NOT be committed to public repos
+data/manuals/**/*.pdf
+*.pdf
+Car_Manual_Dataset.zip
+
+# Environment & secrets
+.env
+.env.local
+backend/.env
+mobile/.env
+
+# Java / Maven
+backend/target/
+*.jar
+*.war
+.idea/
+*.iml
+
+# Node / Expo / React Native
+**/node_modules
+mobile/.expo/
+mobile/dist/
+mobile/web-build/
+npm-debug.log*
+
+# Docker volumes & OS
+chroma-data/
+postgres-data/
+.DS_Store
+Thumbs.db
