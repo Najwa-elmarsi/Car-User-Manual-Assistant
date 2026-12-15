@@ -3,11 +3,11 @@ import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -15,12 +15,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { extractApiErrorMessage, vehicleApi } from '../services/api';
 import { useSelectedVehicle } from '../context/VehicleContext';
 import { Vehicle } from '../types';
-import { Colors, Layout, Shadows } from '../theme/colors';
+import { Colors, Radius, Shadows, Spacing } from '../theme/colors';
+import { triggerSelectionHaptic } from '../utils/haptics';
 
 export const VehicleSelectionScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { width } = useWindowDimensions();
-  const isWide = width >= Layout.desktopBreakpoint;
   const { selectedVehicle, setSelectedVehicle } = useSelectedVehicle();
 
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -67,6 +66,20 @@ export const VehicleSelectionScreen: React.FC = () => {
     [vehicles]
   );
 
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 ||
+    selectedBrand !== 'ALL' ||
+    selectedYear !== 'ALL' ||
+    selectedFuel !== 'ALL';
+
+  const resetFilters = () => {
+    triggerSelectionHaptic();
+    setSearchQuery('');
+    setSelectedBrand('ALL');
+    setSelectedYear('ALL');
+    setSelectedFuel('ALL');
+  };
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return vehicles.filter((v) => {
@@ -74,11 +87,14 @@ export const VehicleSelectionScreen: React.FC = () => {
       if (selectedYear !== 'ALL' && v.year !== selectedYear) return false;
       if (selectedFuel !== 'ALL' && v.fuelType !== selectedFuel) return false;
       if (!q) return true;
-      return `${v.brand} ${v.model} ${v.year} ${v.fuelType ?? ''}`.toLowerCase().includes(q);
+      return `${v.brand} ${v.model} ${v.year} ${v.fuelType ?? ''}`
+        .toLowerCase()
+        .includes(q);
     });
   }, [vehicles, searchQuery, selectedBrand, selectedYear, selectedFuel]);
 
   const handleSelect = (vehicle: Vehicle) => {
+    triggerSelectionHaptic();
     setSelectedVehicle(vehicle);
     navigation.navigate('VehicleDetails', { vehicleId: vehicle.id });
   };
@@ -98,6 +114,9 @@ export const VehicleSelectionScreen: React.FC = () => {
         data={filtered}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.listContent}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -105,164 +124,198 @@ export const VehicleSelectionScreen: React.FC = () => {
               setRefreshing(true);
               loadVehicles();
             }}
+            tintColor={Colors.accent}
+            colors={[Colors.accent]}
           />
         }
         ListHeaderComponent={
           <View style={styles.headerWrapper}>
-            {/* Page intro */}
-            <View style={styles.pageHeader}>
-              <Text style={styles.kicker}>MY VEHICLE</Text>
-              <Text style={styles.pageTitle}>Official Vehicle Catalog</Text>
-              <Text style={styles.pageSubtitle}>
-                Select your brand, model, year, and engine version. All AI answers are strictly
-                scoped to the selected vehicle&apos;s official manuals.
-              </Text>
-            </View>
-
-            {/* Selected vehicle highlight card */}
+            {/* Active Vehicle Quick Banner */}
             {selectedVehicle && (
               <View style={[styles.selectedBanner, Shadows.card]}>
                 <View style={styles.selectedBannerLeft}>
                   <View style={styles.selectedIconCircle}>
-                    <Ionicons name="car-sport" size={20} color="#FFFFFF" />
+                    <Ionicons name="car-sport" size={18} color="#FFFFFF" />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.selectedBannerKicker}>CURRENTLY SELECTED FOR RAG</Text>
-                    <Text style={styles.selectedBannerTitle}>
+                    <Text style={styles.selectedBannerKicker}>ACTIVE VEHICLE</Text>
+                    <Text style={styles.selectedBannerTitle} numberOfLines={1}>
                       {selectedVehicle.brand} {selectedVehicle.model} ({selectedVehicle.year})
                     </Text>
-                    {selectedVehicle.fuelType ? (
-                      <Text style={styles.selectedBannerMeta}>{selectedVehicle.fuelType}</Text>
-                    ) : null}
                   </View>
                 </View>
                 <TouchableOpacity
                   style={styles.selectedAskBtn}
                   onPress={() => navigation.navigate('ChatTab')}
+                  activeOpacity={0.85}
                 >
-                  <Text style={styles.selectedAskBtnText}>Ask Assistant</Text>
+                  <Text style={styles.selectedAskBtnText}>Ask</Text>
                   <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
                 </TouchableOpacity>
               </View>
             )}
 
-            {/* Search & Filters panel */}
-            <View style={[styles.filterCard, Shadows.card]}>
-              <View style={styles.searchInputRow}>
-                <Ionicons name="search-outline" size={18} color={Colors.textMuted} />
-                <TextInput
-                  style={styles.searchInput}
-                  placeholder="Search by brand, model, year, or engine (e.g. Ford, Rogue, 2023)..."
-                  placeholderTextColor={Colors.textSubtle}
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  testID="vehicle-search-input"
-                />
-                {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => setSearchQuery('')}>
-                    <Ionicons name="close-circle" size={18} color={Colors.textSubtle} />
-                  </TouchableOpacity>
-                )}
-              </View>
+            {/* Search Input */}
+            <View style={[styles.searchInputRow, Shadows.card]}>
+              <Ionicons name="search-outline" size={18} color={Colors.textMuted} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search brand, model, year, or engine..."
+                placeholderTextColor={Colors.textSubtle}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                returnKeyType="search"
+                autoCorrect={false}
+                testID="vehicle-search-input"
+              />
+              {searchQuery.length > 0 && (
+                <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={10}>
+                  <Ionicons name="close-circle" size={18} color={Colors.textSubtle} />
+                </TouchableOpacity>
+              )}
+            </View>
 
-              {brands.length > 0 && (
-                <View style={styles.filterSection}>
-                  <Text style={styles.filterLabel}>Brand</Text>
-                  <View style={styles.chipRow}>
+            {/* Horizontal Scrollable Filters */}
+            {brands.length > 0 && (
+              <View style={styles.filterGroup}>
+                <Text style={styles.filterLabel}>Brand</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
+                  <TouchableOpacity
+                    style={[styles.chip, selectedBrand === 'ALL' && styles.chipActive]}
+                    onPress={() => {
+                      triggerSelectionHaptic();
+                      setSelectedBrand('ALL');
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedBrand === 'ALL' && styles.chipTextActive,
+                      ]}
+                    >
+                      All
+                    </Text>
+                  </TouchableOpacity>
+                  {brands.map((brand) => (
                     <TouchableOpacity
-                      style={[styles.chip, selectedBrand === 'ALL' && styles.chipActive]}
-                      onPress={() => setSelectedBrand('ALL')}
+                      key={brand}
+                      style={[styles.chip, selectedBrand === brand && styles.chipActive]}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSelectedBrand(brand);
+                      }}
                     >
                       <Text
-                        style={[styles.chipText, selectedBrand === 'ALL' && styles.chipTextActive]}
+                        style={[
+                          styles.chipText,
+                          selectedBrand === brand && styles.chipTextActive,
+                        ]}
                       >
-                        All
+                        {brand}
                       </Text>
                     </TouchableOpacity>
-                    {brands.map((brand) => (
-                      <TouchableOpacity
-                        key={brand}
-                        style={[styles.chip, selectedBrand === brand && styles.chipActive]}
-                        onPress={() => setSelectedBrand(brand)}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            selectedBrand === brand && styles.chipTextActive,
-                          ]}
-                        >
-                          {brand}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </View>
-              )}
-
-              <View style={[styles.inlineFilters, isWide && styles.inlineFiltersWide]}>
-                {years.length > 0 && (
-                  <View style={styles.filterSection}>
-                    <Text style={styles.filterLabel}>Model Year</Text>
-                    <View style={styles.chipRow}>
-                      <TouchableOpacity
-                        style={[styles.chip, selectedYear === 'ALL' && styles.chipActive]}
-                        onPress={() => setSelectedYear('ALL')}
-                      >
-                        <Text
-                          style={[styles.chipText, selectedYear === 'ALL' && styles.chipTextActive]}
-                        >
-                          All
-                        </Text>
-                      </TouchableOpacity>
-                      {years.map((yr) => (
-                        <TouchableOpacity
-                          key={yr}
-                          style={[styles.chip, selectedYear === yr && styles.chipActive]}
-                          onPress={() => setSelectedYear(yr)}
-                        >
-                          <Text
-                            style={[styles.chipText, selectedYear === yr && styles.chipTextActive]}
-                          >
-                            {yr}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  </View>
-                )}
-
-                {fuels.length > 0 && (
-                  <View style={styles.filterSection}>
-                    <Text style={styles.filterLabel}>Engine / Powertrain</Text>
-                    <View style={styles.chipRow}>
-                      <TouchableOpacity
-                        style={[styles.chip, selectedFuel === 'ALL' && styles.chipActive]}
-                        onPress={() => setSelectedFuel('ALL')}
-                      >
-                        <Text
-                          style={[styles.chipText, selectedFuel === 'ALL' && styles.chipTextActive]}
-                        >
-                          All
-                        </Text>
-                      </TouchableOpacity>
-                      {fuels.map((f) => (
-                        <TouchableOpacity
-                          key={f}
-                          style={[styles.chip, selectedFuel === f && styles.chipActive]}
-                          onPress={() => setSelectedFuel(f)}
-                        >
-                          <Text
-                            style={[styles.chipText, selectedFuel === f && styles.chipTextActive]}
-                          >
-                            {f}
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </View>
-                  </View>
-                )}
+                  ))}
+                </ScrollView>
               </View>
-            </View>
+            )}
+
+            {years.length > 1 && (
+              <View style={styles.filterGroup}>
+                <Text style={styles.filterLabel}>Model Year</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
+                  <TouchableOpacity
+                    style={[styles.chip, selectedYear === 'ALL' && styles.chipActive]}
+                    onPress={() => {
+                      triggerSelectionHaptic();
+                      setSelectedYear('ALL');
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedYear === 'ALL' && styles.chipTextActive,
+                      ]}
+                    >
+                      All
+                    </Text>
+                  </TouchableOpacity>
+                  {years.map((yr) => (
+                    <TouchableOpacity
+                      key={yr}
+                      style={[styles.chip, selectedYear === yr && styles.chipActive]}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSelectedYear(yr);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedYear === yr && styles.chipTextActive,
+                        ]}
+                      >
+                        {yr}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
+
+            {fuels.length > 1 && (
+              <View style={styles.filterGroup}>
+                <Text style={styles.filterLabel}>Powertrain</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
+                  <TouchableOpacity
+                    style={[styles.chip, selectedFuel === 'ALL' && styles.chipActive]}
+                    onPress={() => {
+                      triggerSelectionHaptic();
+                      setSelectedFuel('ALL');
+                    }}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedFuel === 'ALL' && styles.chipTextActive,
+                      ]}
+                    >
+                      All
+                    </Text>
+                  </TouchableOpacity>
+                  {fuels.map((f) => (
+                    <TouchableOpacity
+                      key={f}
+                      style={[styles.chip, selectedFuel === f && styles.chipActive]}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSelectedFuel(f);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedFuel === f && styles.chipTextActive,
+                        ]}
+                      >
+                        {f}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              </View>
+            )}
 
             {error ? (
               <View style={styles.errorBox}>
@@ -276,18 +329,30 @@ export const VehicleSelectionScreen: React.FC = () => {
               </View>
             ) : null}
 
-            <Text style={styles.resultCount}>
-              Showing {filtered.length} of {vehicles.length} vehicle(s)
-            </Text>
+            <View style={styles.resultRow}>
+              <Text style={styles.resultCount}>
+                {filtered.length} of {vehicles.length} vehicle(s)
+              </Text>
+              {hasActiveFilters && (
+                <TouchableOpacity onPress={resetFilters} hitSlop={8}>
+                  <Text style={styles.resetText}>Reset filters</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Ionicons name="car-outline" size={36} color={Colors.textSubtle} />
+            <Ionicons name="car-outline" size={38} color={Colors.textSubtle} />
             <Text style={styles.emptyTitle}>No matching vehicles</Text>
             <Text style={styles.emptyText}>
               Try clearing your search or selecting a different brand or model year.
             </Text>
+            {hasActiveFilters && (
+              <TouchableOpacity style={styles.emptyResetBtn} onPress={resetFilters}>
+                <Text style={styles.emptyResetText}>Reset Filters</Text>
+              </TouchableOpacity>
+            )}
           </View>
         }
         renderItem={({ item }) => {
@@ -300,16 +365,16 @@ export const VehicleSelectionScreen: React.FC = () => {
               activeOpacity={0.82}
             >
               <View style={styles.cardTopRow}>
-                <View style={styles.cardIcon}>
+                <View style={[styles.cardIcon, isSelected && styles.cardIconSelected]}>
                   <Ionicons
-                    name="car-sport-outline"
-                    size={22}
+                    name="car-sport"
+                    size={21}
                     color={isSelected ? Colors.accent : Colors.primary}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={styles.cardTitleRow}>
-                    <Text style={styles.vehicleTitle}>
+                    <Text style={styles.vehicleTitle} numberOfLines={1}>
                       {item.brand} {item.model}
                     </Text>
                     <View style={[styles.yearBadge, isSelected && styles.yearBadgeSelected]}>
@@ -317,7 +382,9 @@ export const VehicleSelectionScreen: React.FC = () => {
                     </View>
                   </View>
                   {item.fuelType ? (
-                    <Text style={styles.fuelText}>{item.fuelType}</Text>
+                    <Text style={styles.fuelText} numberOfLines={1}>
+                      {item.fuelType}
+                    </Text>
                   ) : null}
                 </View>
               </View>
@@ -349,7 +416,7 @@ export const VehicleSelectionScreen: React.FC = () => {
                   >
                     {item.indexedManuals > 0
                       ? `${item.indexedManuals} Manual(s) Ready`
-                      : `${item.totalManuals} Manual(s) Pending Indexing`}
+                      : `${item.totalManuals} Pending`}
                   </Text>
                 </View>
 
@@ -370,78 +437,76 @@ export const VehicleSelectionScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing.xxl,
+    gap: Spacing.md,
+  },
   statusText: { color: Colors.textSecondary, fontSize: 14 },
   listContent: {
-    paddingVertical: 20,
-    paddingHorizontal: 16,
-    paddingBottom: 40,
-    maxWidth: Layout.maxContentWidth,
-    width: '100%',
-    alignSelf: 'center',
-    gap: 12,
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+    gap: Spacing.md,
   },
-  headerWrapper: { gap: 16, marginBottom: 4 },
-  pageHeader: { gap: 4 },
-  kicker: { fontSize: 11, fontWeight: '700', color: Colors.accent, letterSpacing: 1 },
-  pageTitle: { fontSize: 26, fontWeight: '800', color: Colors.textPrimary, letterSpacing: -0.5 },
-  pageSubtitle: { fontSize: 14, color: Colors.textSecondary, lineHeight: 21 },
+  headerWrapper: { gap: Spacing.md, marginBottom: Spacing.xs },
   selectedBanner: {
     backgroundColor: Colors.primary,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: Radius.lg,
+    padding: 14,
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
   },
   selectedBannerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     flex: 1,
-    minWidth: 200,
   },
   selectedIconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+    width: 38,
+    height: 38,
+    borderRadius: 11,
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(220,38,38,0.5)',
+    borderColor: 'rgba(220,38,38,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  selectedBannerKicker: { fontSize: 10, fontWeight: '700', color: '#FCA5A5', letterSpacing: 0.9 },
-  selectedBannerTitle: { fontSize: 16, fontWeight: '800', color: '#FFFFFF', marginTop: 2 },
-  selectedBannerMeta: { fontSize: 12, color: '#D1D5DB', marginTop: 1 },
+  selectedBannerKicker: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FCA5A5',
+    letterSpacing: 0.8,
+  },
+  selectedBannerTitle: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    marginTop: 1,
+  },
   selectedAskBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 5,
     backgroundColor: Colors.accent,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: Radius.sm,
+    minHeight: 40,
   },
   selectedAskBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  filterCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 14,
-  },
   searchInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: 12,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    minHeight: 48,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -449,28 +514,39 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     color: Colors.textPrimary,
+    paddingVertical: 10,
   },
-  inlineFilters: { gap: 12 },
-  inlineFiltersWide: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
-  filterSection: { gap: 6 },
-  filterLabel: { fontSize: 11, fontWeight: '700', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  filterGroup: { gap: 6 },
+  filterLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  chipRow: { gap: 8, paddingVertical: 1 },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: Colors.surfaceSubtle,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipText: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary },
   chipTextActive: { color: '#FFFFFF' },
+  resultRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   resultCount: { fontSize: 12, fontWeight: '600', color: Colors.textMuted },
+  resetText: { fontSize: 12, fontWeight: '700', color: Colors.accent },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
     borderWidth: 1,
     borderColor: Colors.border,
     gap: 10,
@@ -483,14 +559,27 @@ const styles = StyleSheet.create({
   cardIcon: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     backgroundColor: Colors.surfaceMuted,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardTitleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  vehicleTitle: { fontSize: 17, fontWeight: '800', color: Colors.textPrimary, flex: 1 },
-  yearBadge: { backgroundColor: Colors.primary, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  cardIconSelected: {
+    backgroundColor: Colors.accentSoft,
+  },
+  cardTitleRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  vehicleTitle: { fontSize: 16, fontWeight: '800', color: Colors.textPrimary, flex: 1 },
+  yearBadge: {
+    backgroundColor: Colors.primary,
+    borderRadius: Radius.sm,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
   yearBadgeSelected: { backgroundColor: Colors.accent },
   yearText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
   fuelText: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
@@ -500,14 +589,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingTop: 10,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderWidth: 1,
@@ -524,23 +613,37 @@ const styles = StyleSheet.create({
   langText: { fontSize: 12, fontWeight: '700', color: Colors.textMuted },
   errorBox: {
     padding: 14,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     backgroundColor: Colors.dangerBg,
     borderWidth: 1,
     borderColor: Colors.dangerBorder,
     gap: 10,
   },
   errorRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  errorText: { color: Colors.danger, fontSize: 13, flex: 1 },
+  errorText: { color: Colors.danger, fontSize: 13, flex: 1, lineHeight: 18 },
   retryButton: {
     alignSelf: 'flex-start',
     backgroundColor: Colors.danger,
     paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 9,
+    borderRadius: Radius.sm,
   },
   retryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 12 },
-  emptyBox: { alignItems: 'center', paddingVertical: 48, gap: 8 },
+  emptyBox: { alignItems: 'center', paddingVertical: 44, gap: 8 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
-  emptyText: { textAlign: 'center', color: Colors.textMuted, fontSize: 13, maxWidth: 320 },
+  emptyText: {
+    textAlign: 'center',
+    color: Colors.textMuted,
+    fontSize: 13,
+    paddingHorizontal: 24,
+    lineHeight: 19,
+  },
+  emptyResetBtn: {
+    marginTop: 6,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: Radius.sm,
+  },
+  emptyResetText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

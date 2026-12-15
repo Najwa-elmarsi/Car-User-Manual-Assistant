@@ -1,0 +1,302 @@
+[
+  {
+    "id": "RAGAS-01",
+    "difficulty": "simple",
+    "category": "roadside_phone",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What toll-free phone number should a customer call for Hyundai Roadside Assistance, and when and where is the service available?",
+    "reference": "Customers should call the toll-free Hyundai Roadside Assistance number 1-800-243-7766. The service is available 24 hours a day, 365 days a year, in all 50 U.S. states and Canada.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [7]
+  },
+  {
+    "id": "RAGAS-02",
+    "difficulty": "simple",
+    "category": "roadside_duration",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What is the duration and mileage coverage of the Hyundai Roadside Assistance Program on a new 2022 Hyundai vehicle?",
+    "reference": "The Hyundai Roadside Assistance Program provides coverage for 60 months (5 years) with unlimited miles on all new 2022 model Hyundai vehicles.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [7]
+  },
+  {
+    "id": "RAGAS-03",
+    "difficulty": "simple",
+    "category": "new_vehicle_warranty",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What is the duration and mileage limit of the 2022 Hyundai New Vehicle Limited Warranty?",
+    "reference": "The 2022 Hyundai New Vehicle Limited Warranty covers defects in material or workmanship for 5 years or 60,000 miles, whichever occurs first.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 21]
+  },
+  {
+    "id": "RAGAS-04",
+    "difficulty": "simple",
+    "category": "battery_12v",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "How long is an original equipment 12V battery covered under the 2022 Hyundai warranty?",
+    "reference": "An original equipment 12V battery found to be defective in material or workmanship is covered for the first 3 years from the date of original retail delivery or date of first use, or 36,000 miles, whichever occurs first.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 21]
+  },
+  {
+    "id": "RAGAS-05",
+    "difficulty": "simple",
+    "category": "paint_adjustments",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What is the warranty coverage period for Paint and for Adjustments on a 2022 Hyundai vehicle?",
+    "reference": "On a 2022 Hyundai vehicle, Paint is covered for 3 years or 36,000 miles, and Adjustments are covered for 1 year or 12,000 miles.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18]
+  },
+  {
+    "id": "RAGAS-06",
+    "difficulty": "simple",
+    "category": "ac_refrigerant",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "How long is the Air Conditioner Refrigerant Charge covered under the 2022 Hyundai warranty?",
+    "reference": "Air conditioner refrigerant charge is covered for the first 1 year from the date of original retail delivery or date of first use with unlimited mileage, unless performed as part of a warrantable repair.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 22]
+  },
+  {
+    "id": "RAGAS-07",
+    "difficulty": "simple",
+    "category": "replacement_parts",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What is the warranty period for Hyundai Genuine Replacement Parts purchased from and installed by an authorized Hyundai dealership?",
+    "reference": "The Replacement Parts Limited Warranty period is 1 year from the date of installation or 12,000 miles of service, whichever occurs first, for Hyundai Genuine replacement parts supplied by HMA and purchased from and installed by an authorized Hyundai dealership.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [48]
+  },
+  {
+    "id": "RAGAS-08",
+    "difficulty": "complex",
+    "category": "powertrain_warranty",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What is the duration and mileage coverage of the Hyundai Powertrain Limited Warranty, when does it begin, and who is eligible for it?",
+    "reference": "For original owners only, the Hyundai Powertrain Limited Warranty begins upon expiration of the 5 years / 60,000 miles New Vehicle Limited Warranty and continues to cover eligible engine and transmission/transaxle powertrain components up to 10 years or 100,000 miles from the date of original retail delivery or date of first use, whichever occurs first. Subsequent owners receive 5 years / 60,000 miles coverage.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 27, 28]
+  },
+  {
+    "id": "RAGAS-09",
+    "difficulty": "complex",
+    "category": "anti_perforation",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What does the Hyundai Anti-Perforation Limited Warranty cover, for how long, and what items or causes of corrosion are excluded?",
+    "reference": "The Hyundai Anti-Perforation Limited Warranty lasts 7 years with unlimited mileage and covers body sheet metal that develops a perforation (rust hole through the body panel) from corrosion due to defects in material or factory workmanship under normal use. Exclusions include exhaust system components, corrosion of parts other than body panels, previously repaired or refinished panels, stone chipping, accident or fire, airborne or chemical fallout, acid rain, hail, lack of proper maintenance, misuse, and painting the entire vehicle for paint matching.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 29, 30]
+  },
+  {
+    "id": "RAGAS-10",
+    "difficulty": "complex",
+    "category": "hybrid_ev_battery",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "How long is the Hyundai Hybrid, Plug-in Hybrid, and Electric Vehicle System (EV Battery) warranty, and what exclusions apply to EV Battery damage?",
+    "reference": "The Hybrid, Plug-in Hybrid, and Electric Vehicle System (including the Lithium-Ion Polymer EV Battery) warranty is 10 years or 100,000 miles. Damage resulting from collisions or accidents, servicing or opening the battery by non-authorized personnel, ignoring active vehicle warnings, or physically damaging the battery is excluded.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 25, 26]
+  },
+  {
+    "id": "RAGAS-11",
+    "difficulty": "complex",
+    "category": "wear_items_exclusions",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "Which normal wear-and-tear items are excluded from the Hyundai New Vehicle Limited Warranty, and what exception applies to halogen bulbs?",
+    "reference": "Normal deterioration or wear items excluded from the New Vehicle Limited Warranty include spark plugs, worn brake pads/linings/discs, worn clutch linings, filters, worn wiper blades, bulbs and fuses, and tires. As an exception, halogen bulbs are covered up to 3 years from the date of original retail delivery or date of first use.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [23]
+  },
+  {
+    "id": "RAGAS-12",
+    "difficulty": "complex",
+    "category": "federal_emissions",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What are the coverage tiers of the Federal Emission Warranty provided by Hyundai, and how do they compare to the federal government's minimum requirement?",
+    "reference": "While the federal government requires a minimum emission warranty of 2 years or 24,000 miles, Hyundai provides greater coverage of 5 years or 60,000 miles for emission-related components, and 8 years or 80,000 miles (whichever occurs first) for specific major emission control components designated as 8/80.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18, 32, 34, 35]
+  },
+  {
+    "id": "RAGAS-13",
+    "difficulty": "complex",
+    "category": "california_smog_emergency",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "Under the California Emission Control Systems Warranty, what happens if a 2022 Hyundai fails a Smog Check within 5 years or 60,000 miles, and when does a parts shortage qualify as an emergency repair?",
+    "reference": "If a California-certified 2022 Hyundai fails a Smog Check inspection within 5 years or 60,000 miles, Hyundai Motor America will perform all necessary diagnosis, repairs, and adjustments at no charge so the vehicle passes the inspection. A lack of availability of warranted parts within 30 days constitutes an emergency repair situation, allowing repairs to be performed at any available service facility or by the owner.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [40, 46]
+  },
+  {
+    "id": "RAGAS-14",
+    "difficulty": "complex",
+    "category": "arbitration_fees",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "In Hyundai's binding arbitration process, what fees does Hyundai pay, what initial filing fee does the customer pay, and where is the arbitration held?",
+    "reference": "Hyundai pays all arbitration fees except for the initial filing fee of $250 for JAMS or $200 for AAA. The arbitration is held in the city or county of the customer's residence, and both parties waive their right to a jury trial.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [15]
+  },
+  {
+    "id": "RAGAS-15",
+    "difficulty": "multi_info",
+    "category": "roadside_reimbursement_exclusions",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "If a Hyundai breaks down due to a warrantable issue, what phone number should the customer call for reimbursement, and what towing situations such as accidents or off-road driving are excluded from Roadside Assistance?",
+    "reference": "If a Hyundai dealership or authorized facility diagnoses a disablement as a warrantable issue, the customer should call Hyundai Customer Care toll-free at 1-800-633-5151 to request reimbursement. Non-warranty related tows such as accidents or incidents not caused by defects in materials or workmanship, as well as off-road conditions, are excluded from Roadside Assistance.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [8, 9]
+  },
+  {
+    "id": "RAGAS-16",
+    "difficulty": "multi_info",
+    "category": "warranty_service_and_tires",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "Where must a customer obtain Hyundai warranty service without charge for parts and labor, and who warrants the original equipment tires?",
+    "reference": "Hyundai warranty service must be performed by an authorized Hyundai Dealership without charge for parts or labor; the warranty does not apply to service performed by non-authorized facilities. Original equipment tires are warranted directly by the tire manufacturer, not Hyundai.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [24]
+  },
+  {
+    "id": "RAGAS-17",
+    "difficulty": "multi_info",
+    "category": "consumer_escalation_bbb",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What are the escalation steps if a customer is unsatisfied with dealership service, what is Hyundai Customer Care's mailing address and email, and what phone number initiates BBB AUTO LINE arbitration?",
+    "reference": "Customers should first speak with the Service Manager or General Manager at the dealership, and if additional help is needed, contact Hyundai Customer Care at PO Box 20850, Fountain Valley, CA 92728, phone 1-800-633-5151, or email Consumeraffairs@hmausa.com. To begin Alternative Dispute Resolution (BBB AUTO LINE arbitration), customers should call the Council of Better Business Bureaus at 1-800-955-5100.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [10, 11, 39]
+  },
+  {
+    "id": "RAGAS-18",
+    "difficulty": "multi_info",
+    "category": "maintenance_obligations_records",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "What are the owner's responsibilities regarding scheduled maintenance and service receipts, and who is allowed to perform maintenance or repairs on emission control systems?",
+    "reference": "As a condition of warranty coverage, owners must perform scheduled maintenance using materials meeting Hyundai engineering specifications, retain maintenance service records and receipts, and transfer those receipts to subsequent owners. Maintenance, replacement, or repair of emission control devices and systems may be performed by any qualified automotive repair establishment or individual.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [17, 22, 37, 38]
+  },
+  {
+    "id": "RAGAS-19",
+    "difficulty": "multi_info",
+    "category": "warranty_summary_comparison",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "Compare the warranty duration and mileage limits for Radio/Navigation/Bluetooth, New Vehicle Limited Warranty, Anti-Perforation, and Original Owner Powertrain on a 2022 Hyundai.",
+    "reference": "On a 2022 Hyundai, Radio/Navigation/Bluetooth is covered for 5 years / 60,000 miles, the New Vehicle Limited Warranty is 5 years / 60,000 miles, Anti-Perforation is covered for 7 years / unlimited mileage, and the Original Owner Powertrain Limited Warranty is 10 years / 100,000 miles.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [18]
+  },
+  {
+    "id": "RAGAS-20",
+    "difficulty": "multi_info",
+    "category": "incidental_damages_and_accessories",
+    "vehicle": {
+      "brand": "Hyundai",
+      "model": "2022 Lineup (Warranty & Maintenance)",
+      "year": 2022
+    },
+    "language": "en",
+    "question": "How are Hyundai Genuine accessories installed by an authorized dealership on a new vehicle covered, and are incidental or consequential damages like lodging, transportation, or loss of pay covered by Hyundai warranties?",
+    "reference": "A Hyundai Genuine accessory installed by an authorized Hyundai dealership on a new vehicle is covered under the New Vehicle Limited Warranty (limited to 1 year from the date of original retail delivery or first use). Incidental or consequential damages—including loss of time, inconvenience, cost of transportation, telephone calls, lodging, loss of personal or commercial property, loss of pay or revenue, and loss of vehicle use—are not covered under Hyundai warranties.",
+    "expected_manual_file": "hyundai_2022_owners_handbook_warranty_en.pdf",
+    "expected_pages": [26, 48, 49]
+  }
+]

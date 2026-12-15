@@ -9,6 +9,9 @@ import com.carmanual.assistant.entity.Vehicle;
 import com.carmanual.assistant.exception.DocumentProcessingException;
 import com.carmanual.assistant.exception.ResourceNotFoundException;
 import com.carmanual.assistant.repository.ManualRepository;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.text.PDFTextStripper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
@@ -217,10 +220,38 @@ public class DocumentService {
                 throw new DocumentProcessingException("No pages could be extracted from PDF: " + pdfPath.getFileName());
             }
             return docs;
+        } catch (StackOverflowError | RuntimeException ex) {
+            if (ex instanceof DocumentProcessingException dpe) {
+                throw dpe;
+            }
+            log.warn("PagePdfDocumentReader failed on {} ({}). Falling back to Apache PDFBox PDFTextStripper.",
+                    pdfPath.getFileName(), ex.getClass().getSimpleName());
+            return extractPagesWithPdfBoxFallback(pdfPath);
+        }
+    }
+
+    private List<Document> extractPagesWithPdfBoxFallback(Path pdfPath) {
+        try (PDDocument pdDocument = Loader.loadPDF(pdfPath.toFile())) {
+            int totalPages = pdDocument.getNumberOfPages();
+            if (totalPages == 0) {
+                throw new DocumentProcessingException("No pages could be extracted from PDF: " + pdfPath.getFileName());
+            }
+            PDFTextStripper stripper = new PDFTextStripper();
+            stripper.setSortByPosition(false);
+            List<Document> pages = new ArrayList<>(totalPages);
+            for (int p = 1; p <= totalPages; p++) {
+                stripper.setStartPage(p);
+                stripper.setEndPage(p);
+                String text = stripper.getText(pdDocument);
+                pages.add(new Document(text != null ? text : "", Map.of("page_number", p)));
+            }
+            log.info("PDFBox fallback extracted {} pages from {}", totalPages, pdfPath.getFileName());
+            return pages;
         } catch (DocumentProcessingException dpe) {
             throw dpe;
         } catch (Exception ex) {
-            throw new DocumentProcessingException("PDF extraction failed (possibly corrupted or password-protected): " + pdfPath.getFileName(), ex);
+            throw new DocumentProcessingException(
+                    "PDF extraction failed (possibly corrupted or password-protected): " + pdfPath.getFileName(), ex);
         }
     }
 

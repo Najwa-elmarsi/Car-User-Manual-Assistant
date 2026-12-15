@@ -1,10 +1,10 @@
-import { Platform } from 'react-native';
+import { Platform, ViewStyle } from 'react-native';
 
 export const Colors = {
   // Automotive light minimalist palette
-  background: '#FAFAFA',
+  background: '#F8F9FB',
   surface: '#FFFFFF',
-  surfaceMuted: '#F4F4F5',
+  surfaceMuted: '#F3F4F6',
   surfaceSubtle: '#F9FAFB',
 
   // Primary charcoal ink
@@ -46,39 +46,52 @@ export const Colors = {
   infoBorder: '#BFDBFE',
 };
 
-export const Shadows = {
-  card: Platform.select({
-    web: {
-      boxShadow: '0 1px 3px rgba(17, 24, 39, 0.05), 0 4px 16px rgba(17, 24, 39, 0.04)',
-    } as any,
+export const Spacing = {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+} as const;
+
+export const Radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  pill: 999,
+} as const;
+
+export const Shadows: { card: ViewStyle; elevated: ViewStyle } = {
+  card: Platform.select<ViewStyle>({
     ios: {
       shadowColor: '#111827',
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.06,
-      shadowRadius: 12,
+      shadowRadius: 8,
+    },
+    android: {
+      elevation: 2,
+      shadowColor: '#111827',
     },
     default: {
       elevation: 2,
     },
-  }),
-  elevated: Platform.select({
-    web: {
-      boxShadow: '0 8px 30px rgba(17, 24, 39, 0.08)',
-    } as any,
+  })!,
+  elevated: Platform.select<ViewStyle>({
     ios: {
       shadowColor: '#111827',
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.09,
-      shadowRadius: 20,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.12,
+      shadowRadius: 16,
+    },
+    android: {
+      elevation: 5,
+      shadowColor: '#111827',
     },
     default: {
-      elevation: 4,
+      elevation: 5,
     },
-  }),
-};
-
-export const Layout = {
-  maxContentWidth: 1120,
-  maxChatWidth: 900,
-  desktopBreakpoint: 820,
+  })!,
 };

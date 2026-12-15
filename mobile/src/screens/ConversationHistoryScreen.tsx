@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  Platform,
   RefreshControl,
   StyleSheet,
   Text,
@@ -15,7 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { conversationApi, extractApiErrorMessage, vehicleApi } from '../services/api';
 import { useSelectedVehicle } from '../context/VehicleContext';
 import { ConversationSummary } from '../types';
-import { Colors, Layout, Shadows } from '../theme/colors';
+import { Colors, Radius, Shadows, Spacing } from '../theme/colors';
+import { triggerLightImpact, triggerSelectionHaptic } from '../utils/haptics';
 
 export const ConversationHistoryScreen: React.FC = () => {
   const navigation = useNavigation<any>();
@@ -45,11 +45,8 @@ export const ConversationHistoryScreen: React.FC = () => {
     }, [loadHistory])
   );
 
-  useEffect(() => {
-    loadHistory();
-  }, [loadHistory]);
-
   const handleOpen = async (item: ConversationSummary) => {
+    triggerSelectionHaptic();
     try {
       const vehicle = await vehicleApi.getById(item.vehicleId);
       setSelectedVehicle(vehicle);
@@ -62,25 +59,26 @@ export const ConversationHistoryScreen: React.FC = () => {
   const performDelete = async (id: number) => {
     try {
       await conversationApi.delete(id);
+      triggerLightImpact();
       setConversations((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
       setError(extractApiErrorMessage(err));
     }
   };
 
-  const handleDelete = (id: number) => {
-    if (Platform.OS === 'web') {
-      performDelete(id);
-      return;
-    }
-    Alert.alert('Delete Conversation', 'Remove this conversation from history?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => performDelete(id),
-      },
-    ]);
+  const handleDelete = (item: ConversationSummary) => {
+    Alert.alert(
+      'Delete Conversation',
+      `Remove "${item.title}" from your saved history?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => performDelete(item.id),
+        },
+      ]
+    );
   };
 
   if (loading) {
@@ -95,6 +93,7 @@ export const ConversationHistoryScreen: React.FC = () => {
     <View style={styles.container}>
       {error ? (
         <View style={styles.errorBox}>
+          <Ionicons name="alert-circle" size={16} color={Colors.danger} />
           <Text style={styles.errorText}>{error}</Text>
         </View>
       ) : null}
@@ -103,6 +102,7 @@ export const ConversationHistoryScreen: React.FC = () => {
         data={conversations}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -110,21 +110,33 @@ export const ConversationHistoryScreen: React.FC = () => {
               setRefreshing(true);
               loadHistory();
             }}
+            tintColor={Colors.accent}
+            colors={[Colors.accent]}
           />
         }
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={styles.kicker}>CONVERSATION HISTORY</Text>
-            <Text style={styles.heading}>Saved Sessions</Text>
+            <Text style={styles.kicker}>SAVED SESSIONS</Text>
+            <Text style={styles.countSub}>
+              {conversations.length} conversation(s) stored on server
+            </Text>
           </View>
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Ionicons name="chatbubbles-outline" size={38} color={Colors.textSubtle} />
+            <View style={styles.emptyIcon}>
+              <Ionicons name="chatbubbles-outline" size={32} color={Colors.textSubtle} />
+            </View>
             <Text style={styles.emptyTitle}>No conversations yet</Text>
             <Text style={styles.emptyText}>
-              Select a vehicle and ask your first question to start a verified session.
+              Select a vehicle and ask your first question to start a verified Q&amp;A session.
             </Text>
+            <TouchableOpacity
+              style={styles.startChatBtn}
+              onPress={() => navigation.navigate('ChatHome', { conversationId: null })}
+            >
+              <Text style={styles.startChatText}>Start New Chat</Text>
+            </TouchableOpacity>
           </View>
         }
         renderItem={({ item }) => (
@@ -136,19 +148,29 @@ export const ConversationHistoryScreen: React.FC = () => {
             <View style={styles.row}>
               <View style={styles.vehicleBadge}>
                 <Ionicons name="car-sport-outline" size={12} color={Colors.accent} />
-                <Text style={styles.vehicleBadgeText}>{item.vehicleDisplayName}</Text>
+                <Text style={styles.vehicleBadgeText} numberOfLines={1}>
+                  {item.vehicleDisplayName}
+                </Text>
               </View>
-              <TouchableOpacity onPress={() => handleDelete(item.id)} hitSlop={8}>
-                <Ionicons name="trash-outline" size={16} color={Colors.danger} />
+              <TouchableOpacity
+                style={styles.deleteBtn}
+                onPress={() => handleDelete(item)}
+                hitSlop={10}
+                accessibilityLabel="Delete conversation"
+              >
+                <Ionicons name="trash-outline" size={17} color={Colors.danger} />
               </TouchableOpacity>
             </View>
             <Text style={styles.title} numberOfLines={2}>
               {item.title}
             </Text>
-            <Text style={styles.meta}>
-              {item.messageCount} message(s)  •  Updated{' '}
-              {new Date(item.updatedAt).toLocaleDateString()}
-            </Text>
+            <View style={styles.metaRow}>
+              <Text style={styles.meta}>
+                {item.messageCount} message(s) ·{' '}
+                {new Date(item.updatedAt).toLocaleDateString()}
+              </Text>
+              <Ionicons name="chevron-forward" size={15} color={Colors.textSubtle} />
+            </View>
           </TouchableOpacity>
         )}
       />
@@ -160,20 +182,17 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   list: {
-    paddingVertical: 20,
-    paddingHorizontal: 16,
-    gap: 12,
-    maxWidth: Layout.maxChatWidth,
-    width: '100%',
-    alignSelf: 'center',
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+    gap: Spacing.md,
   },
-  header: { marginBottom: 4 },
-  kicker: { fontSize: 11, fontWeight: '700', color: Colors.accent, letterSpacing: 1 },
-  heading: { fontSize: 22, fontWeight: '800', color: Colors.textPrimary },
+  header: { marginBottom: 2 },
+  kicker: { fontSize: 10, fontWeight: '700', color: Colors.accent, letterSpacing: 1 },
+  countSub: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -181,6 +200,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: 8,
   },
   vehicleBadge: {
@@ -188,23 +208,65 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: Colors.accentSoft,
-    paddingHorizontal: 9,
+    paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: Radius.pill,
+    flexShrink: 1,
   },
   vehicleBadgeText: { fontSize: 11, fontWeight: '700', color: Colors.accent },
+  deleteBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: Radius.sm,
+    backgroundColor: Colors.dangerBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   title: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, lineHeight: 21 },
-  meta: { fontSize: 12, color: Colors.textMuted, marginTop: 6 },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  meta: { fontSize: 12, color: Colors.textMuted },
   errorBox: {
-    margin: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    margin: Spacing.md,
+    marginBottom: 0,
     padding: 12,
-    borderRadius: 10,
+    borderRadius: Radius.md,
     backgroundColor: Colors.dangerBg,
     borderWidth: 1,
     borderColor: Colors.dangerBorder,
   },
-  errorText: { color: Colors.danger, fontSize: 13 },
-  emptyBox: { alignItems: 'center', paddingVertical: 48, gap: 8 },
-  emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
-  emptyText: { textAlign: 'center', color: Colors.textMuted, fontSize: 13, maxWidth: 320 },
+  errorText: { color: Colors.danger, fontSize: 13, flex: 1 },
+  emptyBox: { alignItems: 'center', paddingVertical: 52, gap: 10 },
+  emptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 18,
+    backgroundColor: Colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
+  emptyTitle: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
+  emptyText: {
+    textAlign: 'center',
+    color: Colors.textMuted,
+    fontSize: 13,
+    paddingHorizontal: 24,
+    lineHeight: 19,
+  },
+  startChatBtn: {
+    marginTop: 6,
+    backgroundColor: Colors.accent,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: Radius.md,
+  },
+  startChatText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
 });

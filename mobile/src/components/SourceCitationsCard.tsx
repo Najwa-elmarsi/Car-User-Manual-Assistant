@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SourceReference } from '../types';
 import { Colors } from '../theme/colors';
+import { triggerSelectionHaptic } from '../utils/haptics';
 
 interface Props {
   sources: SourceReference[];
@@ -19,18 +20,22 @@ export const SourceCitationsCard: React.FC<Props> = ({ sources }) => {
     <View style={styles.container} testID="source-citations-card">
       <TouchableOpacity
         style={styles.header}
-        onPress={() => setExpanded((prev) => !prev)}
+        onPress={() => {
+          triggerSelectionHaptic();
+          setExpanded((prev) => !prev);
+        }}
         accessibilityRole="button"
         activeOpacity={0.7}
+        hitSlop={6}
       >
         <View style={styles.headerLeft}>
           <Ionicons name="document-text-outline" size={15} color={Colors.primary} />
-          <Text style={styles.headerText}>
-            Official Manual Sources ({sources.length})
+          <Text style={styles.headerText} numberOfLines={1}>
+            Manual Sources ({sources.length})
           </Text>
         </View>
         <View style={styles.toggleRow}>
-          <Text style={styles.toggleText}>{expanded ? 'Hide details' : 'Inspect excerpts'}</Text>
+          <Text style={styles.toggleText}>{expanded ? 'Hide' : 'Excerpts'}</Text>
           <Ionicons
             name={expanded ? 'chevron-up' : 'chevron-down'}
             size={14}
@@ -98,6 +103,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    flexShrink: 1,
   },
   headerText: {
     fontSize: 12,

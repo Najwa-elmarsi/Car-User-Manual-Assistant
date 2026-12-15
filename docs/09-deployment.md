@@ -53,20 +53,42 @@ Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/manuals/ingest"
 
 ---
 
-## 4. Lancement de l'Application Mobile (React Native / Expo)
+## 4. Lancement de l'Application Mobile Native (React Native / Expo — Android & iOS)
 
 ```powershell
 Set-Location "C:\Users\najwa\car-user-manual-assistant\mobile"
 npm install
+npm run typecheck
+npm test
 npx expo start
 ```
 
 ### Configuration réseau Mobile ↔ Backend local (Très important !)
-| Environnement mobile | URL à configurer (dans `.env` ou l'écran **Settings** de l'app) |
+| Environnement mobile | URL à configurer (dans `.env` ou l'écran **Settings** de l'app — persistée sur l'appareil) |
 | :--- | :--- |
 | **Émulateur Android (Android Studio)** | `http://10.0.2.2:8080/api` *(valeur par défaut sur Android)* |
-| **Simulateur iOS / Web** | `http://localhost:8080/api` |
-| **Téléphone physique (Expo Go sur même Wi-Fi)** | `http://<IP_LOCALE_PC>:8080/api` *(trouvez votre IP avec `ipconfig` sous Windows, ex. `http://192.168.1.15:8080/api`, et autorisez le port TCP 8080 dans le Pare-feu Windows)* |
+| **Simulateur iOS** | `http://localhost:8080/api` |
+| **Téléphone Android physique (Expo Go ou APK sur même Wi-Fi)** | `http://<IP_LOCALE_PC>:8080/api` *(trouvez votre IP avec `ipconfig` sous Windows, ex. `http://192.168.1.15:8080/api`, autorisez le port TCP 8080 dans le Pare-feu Windows, et utilisez le bouton **Test** dans Settings)* |
+
+### Génération d'un APK Android installable
+Le projet est préconfiguré pour Android (`package: com.carmanual.assistant`, `usesCleartextTraffic: true`, icônes natives dans `mobile/assets/`, et profils `eas.json`).
+
+- **Option 1 — Build Cloud EAS (recommandée, sans installer Android Studio)** :
+  ```powershell
+  Set-Location "C:\Users\najwa\car-user-manual-assistant\mobile"
+  npx eas-cli login
+  npm run build:apk:eas
+  ```
+  EAS génère un lien direct de téléchargement du fichier `.apk` installable sur n'importe quel smartphone Android.
+
+- **Option 2 — Build local Gradle (avec Android SDK + JDK 17/21 configurés)** :
+  ```powershell
+  Set-Location "C:\Users\najwa\car-user-manual-assistant\mobile"
+  npm run prebuild:android
+  Set-Location "android"
+  .\gradlew.bat assembleRelease
+  ```
+  L'APK généré se trouve dans `mobile/android/app/build/outputs/apk/release/app-release.apk`.
 
 ---
 

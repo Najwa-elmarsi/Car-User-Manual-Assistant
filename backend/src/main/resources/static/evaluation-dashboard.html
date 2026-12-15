@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAGAS Evaluation Dashboard — Car Manual Assistant</title>
+  <style>
+    :root {
+      --bg: #f8f9fb;
+      --surface: #ffffff;
+      --surface-muted: #f3f4f6;
+      --primary: #111827;
+      --accent: #dc2626;
+      --accent-soft: #fef2f2;
+      --text: #111827;
+      --text-sec: #4b5563;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #15803d;
+      --success-bg: #f0fdf4;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 20px 24px;
+      border-bottom: 3px solid var(--accent);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #fca5a5;
+      text-transform: uppercase;
+    }
+    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+    .subtitle { font-size: 13px; color: #d1d5db; margin-top: 2px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    select, button {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+    select {
+      background: #1f2937;
+      color: #fff;
+      min-width: 240px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+    }
+    .btn-primary:hover { background: #b91c1c; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .status-banner.info { display: block; background: var(--info-bg); color: var(--info); border: 1px solid #bfdbfe; }
+    .status-banner.error { display: block; background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .metric-card.global {
+      background: var(--primary);
+      color: #fff;
+      border-color: #1f2937;
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+    .metric-card.global .metric-label { color: #fca5a5; }
+    .metric-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+    }
+    .bar-track {
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .metric-card.global .bar-track { background: rgba(255,255,255,0.14); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+    .metric-desc { font-size: 12px; color: var(--text-sec); }
+    .metric-card.global .metric-desc { color: #d1d5db; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+    .card-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-sec);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .pill.good { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+    .pill.warn { background: var(--warning-bg); color: var(--warning); border-color: #fde68a; }
+    .pill.bad { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .diag-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      margin-bottom: 10px;
+    }
+    .diag-item strong { display: block; font-size: 13px; margin-bottom: 3px; }
+    .diag-item p { font-size: 12.5px; color: var(--text-sec); }
+
+    .sample-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fcfcfd;
+    }
+    .sample-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .sample-q { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+    .sample-scores { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    details {
+      margin-top: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    summary { font-weight: 700; cursor: pointer; color: var(--primary); }
+    .detail-block { margin-top: 10px; }
+    .detail-block h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .detail-block pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-sec);
+      background: var(--surface-muted);
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="brand-kicker">Car User Manual Assistant · Couche d'Évaluation RAGAS</div>
+        <h1>Tableau de bord d'évaluation RAG</h1>
+        <div class="subtitle">Mesure indépendante de la fidélité, pertinence et qualité de recherche documentaire (Framework RAGAS)</div>
+      </div>
+      <div class="controls">
+        <select id="runSelect" aria-label="Sélectionner un run d'évaluation"></select>
+        <button class="btn-ghost" id="refreshBtn">Actualiser</button>
+        <button class="btn-primary" id="triggerBtn">Lancer une évaluation RAGAS</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="statusBanner" class="status-banner"></div>
+    <div id="contentRoot">
+      <div class="card empty-state">Chargement des résultats RAGAS...</div>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = window.location.origin + '/api/evaluation';
+    const runSelect = document.getElementById('runSelect');
+    const contentRoot = document.getElementById('contentRoot');
+    const statusBanner = document.getElementById('statusBanner');
+    const triggerBtn = document.getElementById('triggerBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    let runsCache = [];
+
+    function fmtScore(val) {
+      if (val === null || val === undefined || Number.isNaN(val)) return 'N/A';
+      return (val * 100).toFixed(1) + '%';
+    }
+
+    function scoreColor(val) {
+      if (val === null || val === undefined) return '#9ca3af';
+      if (val >= 0.80) return '#15803d';
+      if (val >= 0.60) return '#d97706';
+      return '#dc2626';
+    }
+
+    function pillClass(val) {
+      if (val === null || val === undefined) return '';
+      if (val >= 0.80) return 'good';
+      if (val >= 0.60) return 'warn';
+      return 'bad';
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showBanner(msg, type = 'info') {
+      statusBanner.textContent = msg;
+      statusBanner.className = 'status-banner ' + type;
+    }
+
+    function hideBanner() {
+      statusBanner.className = 'status-banner';
+      statusBanner.textContent = '';
+    }
+
+    function renderRun(run) {
+      if (!run) {
+        contentRoot.innerHTML = `
+          <div class="card empty-state">
+            <h2>Aucune évaluation RAGAS enregistrée</h2>
+            <p style="margin-top:8px;">Cliquez sur <strong>Lancer une évaluation RAGAS</strong> ou exécutez <code>python evaluation/ragas_evaluator.py --publish-to-backend</code>.</p>
+          </div>`;
+        return;
+      }
+
+      let parsed = null;
+      if (run.resultsJson) {
+        try { parsed = JSON.parse(run.resultsJson); } catch {}
+      }
+
+      const samples = parsed?.samples || [];
+      const weaknesses = parsed?.weak_points || [];
+      const interpretations = parsed?.interpretations || {};
+      const globalFormula = parsed?.global_score_formula || '0.30×Faithfulness + 0.25×ContextRecall + 0.25×ContextPrecision + 0.20×AnswerRelevancy';
+      const skippedCount = parsed?.skipped_unindexed?.length || 0;
+
+      const metrics = [
+        {
+          key: 'faithfulness',
+          label: 'Faithfulness',
+          val: run.faithfulness,
+          desc: interpretations.faithfulness || 'Fidélité factuelle de la réponse aux extraits récupérés (anti-hallucination).'
+        },
+        {
+          key: 'answer_relevancy',
+          label: 'Answer Relevancy',
+          val: run.answerRelevancy,
+          desc: interpretations.answer_relevancy || 'Pertinence directe de la réponse par rapport à la question posée.'
+        },
+        {
+          key: 'context_precision',
+          label: 'Context Precision',
+          val: run.contextPrecision,
+          desc: interpretations.context_precision || 'Proportion et classement des passages réellement utiles parmi les extraits récupérés.'
+        },
+        {
+          key: 'context_recall',
+          label: 'Context Recall',
+          val: run.contextRecall,
+          desc: interpretations.context_recall || 'Couverture des informations de référence dans les passages récupérés par ChromaDB.'
+        }
+      ];
+
+      contentRoot.innerHTML = `
+        <div class="card">
+          <div class="meta-strip">
+            <span class="pill ${run.status === 'COMPLETED' ? 'good' : run.status === 'FAILED' ? 'bad' : 'warn'}">Statut : ${escapeHtml(run.status)}</span>
+            <span class="pill">Run #${run.id}</span>
+            <span class="pill">Modèle Chat : ${escapeHtml(run.chatModel || 'N/A')}</span>
+            <span class="pill">Embeddings : ${escapeHtml(run.embeddingModel || 'N/A')}</span>
+            <span class="pill">Échantillons évalués : ${run.evaluatedSamples ?? 0} / ${run.totalSamples ?? 0}</span>
+            ${skippedCount ? `<span class="pill warn">Manuels non indexés ignorés : ${skippedCount}</span>` : ''}
+            <span class="pill">Date : ${run.completedAt ? new Date(run.completedAt).toLocaleString('fr-FR') : new Date(run.createdAt).toLocaleString('fr-FR')}</span>
+          </div>
+          ${run.errorMessage ? `<p style="margin-top:12px;color:var(--danger);font-size:13px;"><strong>Erreur :</strong> ${escapeHtml(run.errorMessage)}</p>` : ''}
+        </div>
+
+        <div class="grid-metrics">
+          <div class="metric-card global">
+            <div class="metric-label">Score Global Pondéré</div>
+            <div class="metric-value">${fmtScore(run.overallScore)}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${(run.overallScore || 0)*100}%;background:#dc2626;"></div></div>
+            <div class="metric-desc">${escapeHtml(globalFormula)}</div>
+          </div>
+          ${metrics.map(m => `
+            <div class="metric-card">
+              <div class="metric-label">${m.label}</div>
+              <div class="metric-value" style="color:${scoreColor(m.val)}">${fmtScore(m.val)}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${(m.val || 0)*100}%;background:${scoreColor(m.val)};"></div></div>
+              <div class="metric-desc">${escapeHtml(m.desc)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Interprétation & Synthèse</h2>
+            <p class="card-sub">Analyse automatique basée sur les seuils RAGAS (≥ 80% solide, 60–79% perfectible, &lt; 60% critique)</p>
+            <div class="diag-item">
+              <strong>Résumé exécutif</strong>
+              <p>${escapeHtml(parsed?.summary || 'Exécutez une évaluation complète pour générer la synthèse détaillée.')}</p>
+            </div>
+            <div class="diag-item">
+              <strong>Justification de la pondération du score global</strong>
+              <p>Dans le domaine automobile (sécurité et maintenance constructeur), la <strong>Faithfulness (30%)</strong> est prioritaire pour prévenir les hallucinations, suivie de la qualité de recherche documentaire (<strong>Context Recall 25%</strong> + <strong>Context Precision 25%</strong>) et de l'<strong>Answer Relevancy (20%)</strong>.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Points faibles identifiés & Recommandations</h2>
+            <p class="card-sub">Axes d'amélioration prioritaires détectés automatiquement sur le pipeline RAG</p>
+            ${weaknesses.length === 0 ? `
+              <div class="diag-item" style="background:var(--success-bg);border-color:#bbf7d0;">
+                <strong style="color:var(--success);">Aucun point faible critique détecté</strong>
+                <p>Toutes les métriques RAGAS respectent les seuils de qualité définis sur cet échantillon.</p>
+              </div>
+            ` : weaknesses.map(w => `
+              <div class="diag-item">
+                <strong><span class="pill ${w.severity === 'HIGH' ? 'bad' : 'warn'}" style="margin-right:6px;">${escapeHtml(w.severity)}</span> ${escapeHtml(w.metric)} — ${escapeHtml(w.issue)}</strong>
+                <p style="margin-top:4px;">${escapeHtml(w.recommendation)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Détail par question évaluée (${samples.length})</h2>
+          <p class="card-sub">Inspection des réponses générées, vérités terrain (références), contextes récupérés et scores RAGAS individuels</p>
+          ${samples.length === 0 ? '<p style="color:var(--muted);font-size:13px;">Aucun détail disponible pour ce run.</p>' : samples.map(s => `
+            <div class="sample-card">
+              <div class="sample-top">
+                <div>
+                  <span class="pill">${escapeHtml(s.id)}</span>
+                  <span class="pill">${escapeHtml(s.vehicle)}</span>
+                  <span class="pill">${escapeHtml(s.category)}</span>
+                </div>
+                <span class="pill">Latence : ${s.latency_ms ?? '?'} ms · ${s.retrieved_contexts?.length ?? 0} extrait(s)</span>
+              </div>
+              <div class="sample-q">${escapeHtml(s.question)}</div>
+              <div class="sample-scores">
+                <span class="pill ${pillClass(s.metrics?.faithfulness)}">Faithfulness : ${fmtScore(s.metrics?.faithfulness)}</span>
+                <span class="pill ${pillClass(s.metrics?.answer_relevancy)}">Answer Relevancy : ${fmtScore(s.metrics?.answer_relevancy)}</span>
+                <span class="pill ${pillClass(s.metrics?.context_precision)}">Context Precision : ${fmtScore(s.metrics?.context_precision)}</span>
+                <span class="pill ${pillClass(s.metrics?.context_recall)}">Context Recall : ${fmtScore(s.metrics?.context_recall)}</span>
+              </div>
+              <details>
+                <summary>Afficher la réponse générée, la référence et les passages récupérés</summary>
+                <div class="detail-block">
+                  <h4>Réponse générée par le pipeline RAG</h4>
+                  <pre>${escapeHtml(s.answer)}</pre>
+                </div>
+                <div class="detail-block">
+                  <h4>Réponse de référence (Ground Truth)</h4>
+                  <pre>${escapeHtml(s.reference)}</pre>
+                </div>
+                <div class="detail-block">
+                  <h4>Passages récupérés dans ChromaDB (${s.retrieved_contexts?.length ?? 0})</h4>
+                  ${(s.retrieved_contexts || []).map((c, idx) => `<pre style="margin-bottom:6px;">[Passage ${idx + 1}] ${escapeHtml(c)}</pre>`).join('')}
+                </div>
+              </details>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function loadRuns(selectId = null) {
+      try {
+        const res = await fetch(API_BASE + '/runs');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        runsCache = await res.json();
+        runSelect.innerHTML = '';
+        if (runsCache.length === 0) {
+          const opt = document.createElement('option');
+          opt.textContent = 'Aucun run disponible';
+          runSelect.appendChild(opt);
+          renderRun(null);
+          return;
+        }
+        runsCache.forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          const scoreTxt = r.overallScore != null ? (r.overallScore * 100).toFixed(1) + '%' : r.status;
+          opt.textContent = `Run #${r.id} — ${scoreTxt} (${r.evaluatedSamples ?? 0} Q) · ${new Date(r.createdAt).toLocaleString('fr-FR')}`;
+          runSelect.appendChild(opt);
+        });
+        const chosen = selectId ? runsCache.find(r => r.id == selectId) : (runsCache.find(r => r.status === 'COMPLETED') || runsCache[0]);
+        if (chosen) {
+          runSelect.value = chosen.id;
+          renderRun(chosen);
+        }
+      } catch (err) {
+        showBanner('Impossible de charger les runs RAGAS : ' + err.message, 'error');
+      }
+    }
+
+    runSelect.addEventListener('change', () => {
+      const selected = runsCache.find(r => r.id == runSelect.value);
+      renderRun(selected);
+    });
+
+    refreshBtn.addEventListener('click', () => {
+      hideBanner();
+      loadRuns(runSelect.value);
+    });
+
+    triggerBtn.addEventListener('click', async () => {
+      triggerBtn.disabled = true;
+      showBanner('Déclenchement d\'une nouvelle évaluation RAGAS en arrière-plan (cela peut prendre quelques minutes en local avec Ollama)...', 'info');
+      try {
+        const res = await fetch(API_BASE + '/runs/trigger', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const created = await res.json();
+        showBanner(`Run #${created.id} démarré (${created.status}). Actualisation automatique en cours...`, 'info');
+        const poll = setInterval(async () => {
+          const rRes = await fetch(API_BASE + '/runs/' + created.id);
+          if (!rRes.ok) return;
+          const updated = await rRes.json();
+          if (updated.status === 'COMPLETED' || updated.status === 'FAILED') {
+            clearInterval(poll);
+            triggerBtn.disabled = false;
+            if (updated.status === 'COMPLETED') {
+              showBanner(`Run #${updated.id} terminé avec succès ! Score global : ${fmtScore(updated.overallScore)}.`, 'info');
+            } else {
+              showBanner(`Run #${updated.id} en échec : ${updated.errorMessage || 'Erreur inconnue'}`, 'error');
+            }
+            loadRuns(updated.id);
+          }
+        }, 8000);
+      } catch (err) {
+        triggerBtn.disabled = false;
+        showBanner('Erreur au déclenchement : ' + err.message, 'error');
+      }
+    });
+
+    loadRuns();
+  </script>
+</body>
+</html>

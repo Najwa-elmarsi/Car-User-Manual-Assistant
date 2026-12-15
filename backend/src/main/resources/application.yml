@@ -24,10 +24,10 @@ spring:
         format_sql: true
 
   ai:
-    # Switch cleanly between "ollama" (100% free local) and "openai" (OpenAI API)
+    # Chat and embedding providers can be configured independently (e.g. Gemini chat + Ollama local embeddings)
     model:
-      chat: ${AI_PROVIDER:ollama}
-      embedding: ${AI_PROVIDER:ollama}
+      chat: ${AI_CHAT_PROVIDER:${AI_PROVIDER:ollama}}
+      embedding: ${AI_EMBEDDING_PROVIDER:${AI_PROVIDER:ollama}}
 
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
@@ -40,14 +40,18 @@ spring:
           model: ${OLLAMA_EMBEDDING_MODEL:nomic-embed-text}
 
     openai:
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
       api-key: ${OPENAI_API_KEY:not-configured}
       chat:
+        completions-path: ${OPENAI_CHAT_COMPLETIONS_PATH:/v1/chat/completions}
         options:
           model: ${OPENAI_CHAT_MODEL:gpt-4o-mini}
           temperature: 0.1
       embedding:
+        embeddings-path: ${OPENAI_EMBEDDINGS_PATH:/v1/embeddings}
         options:
           model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+          dimensions: ${OPENAI_EMBEDDING_DIMENSIONS:768}
 
     vectorstore:
       chroma:

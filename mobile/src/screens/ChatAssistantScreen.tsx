@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -17,7 +18,8 @@ import { chatApi, conversationApi, extractApiErrorMessage } from '../services/ap
 import { ChatMessage } from '../types';
 import { StructuredAssistantMessage } from '../components/StructuredAssistantMessage';
 import { TypingIndicator } from '../components/TypingIndicator';
-import { Colors, Layout, Shadows } from '../theme/colors';
+import { Colors, Radius, Shadows, Spacing } from '../theme/colors';
+import { triggerLightImpact, triggerSelectionHaptic } from '../utils/haptics';
 
 const MIN_QUESTION_LENGTH = 3;
 const MAX_QUESTION_LENGTH = 1000;
@@ -43,11 +45,14 @@ export const ChatAssistantScreen: React.FC = () => {
   const [sending, setSending] = useState(false);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastFailedQuestion, setLastFailedQuestion] = useState<string | null>(null);
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
   useEffect(() => {
     const incomingConvId = route.params?.conversationId ?? null;
     setConversationId(incomingConvId);
+    setError(null);
+    setLastFailedQuestion(null);
     if (incomingConvId) {
       setLoadingHistory(true);
       conversationApi
@@ -59,6 +64,24 @@ export const ChatAssistantScreen: React.FC = () => {
       setMessages([]);
     }
   }, [route.params?.conversationId, selectedVehicle?.id]);
+
+  useEffect(() => {
+    const initialQuestion = route.params?.initialQuestion;
+    if (typeof initialQuestion === 'string' && initialQuestion.trim().length > 0) {
+      setInput(initialQuestion.trim());
+    }
+  }, [route.params?.initialQuestion]);
+
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      if (messages.length > 0) {
+        setTimeout(() => {
+          listRef.current?.scrollToEnd({ animated: true });
+        }, 120);
+      }
+    });
+    return () => sub.remove();
+  }, [messages.length]);
 
   const trimmedInput = input.trim();
   const isQuestionValid =
@@ -76,7 +99,10 @@ export const ChatAssistantScreen: React.FC = () => {
       return;
     }
 
+    triggerLightImpact();
+    Keyboard.dismiss();
     setError(null);
+    setLastFailedQuestion(null);
     setInput('');
     setSending(true);
 
@@ -111,6 +137,7 @@ export const ChatAssistantScreen: React.FC = () => {
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err) {
       setError(extractApiErrorMessage(err));
+      setLastFailedQuestion(trimmed);
     } finally {
       setSending(false);
     }
@@ -125,15 +152,15 @@ export const ChatAssistantScreen: React.FC = () => {
           </View>
           <Text style={styles.emptyTitle}>Select Your Vehicle First</Text>
           <Text style={styles.emptySubtitle}>
-            To guarantee zero confusion between models or years, choose your exact vehicle before
-            asking the assistant. Every answer is isolated to your vehicle&apos;s official manual.
+            Choose your exact brand, model, and year before asking the assistant. Every answer is
+            strictly isolated to your vehicle&apos;s official manual.
           </Text>
           <TouchableOpacity
             style={styles.selectVehicleBtn}
             onPress={() => navigation.navigate('VehiclesTab')}
             activeOpacity={0.85}
           >
-            <Ionicons name="car-sport" size={16} color="#FFFFFF" />
+            <Ionicons name="car-sport" size={18} color="#FFFFFF" />
             <Text style={styles.selectVehicleBtnText}>Choose My Vehicle</Text>
           </TouchableOpacity>
         </View>
@@ -145,167 +172,194 @@ export const ChatAssistantScreen: React.FC = () => {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={84}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
     >
-      <View style={styles.chatShell}>
-        {/* Context Header */}
-        <View style={styles.vehicleBanner}>
-          <View style={styles.bannerLeft}>
-            <View style={styles.bannerCarIcon}>
-              <Ionicons name="car-sport" size={18} color="#FFFFFF" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.bannerLabel}>ACTIVE MANUAL CONTEXT</Text>
-              <Text style={styles.bannerTitle} numberOfLines={1}>
-                {selectedVehicle.brand} {selectedVehicle.model} ({selectedVehicle.year})
-              </Text>
-            </View>
+      {/* Active Vehicle Context Header */}
+      <View style={styles.vehicleBanner}>
+        <TouchableOpacity
+          style={styles.bannerLeft}
+          onPress={() => navigation.navigate('VehiclesTab')}
+          activeOpacity={0.8}
+        >
+          <View style={styles.bannerCarIcon}>
+            <Ionicons name="car-sport" size={16} color="#FFFFFF" />
           </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.bannerLabel}>ACTIVE MANUAL</Text>
+            <Text style={styles.bannerTitle} numberOfLines={1}>
+              {selectedVehicle.brand} {selectedVehicle.model} ({selectedVehicle.year})
+            </Text>
+          </View>
+        </TouchableOpacity>
 
-          <View style={styles.bannerActions}>
-            <TouchableOpacity
-              style={styles.bannerGhostBtn}
-              onPress={() => navigation.navigate('ConversationHistory')}
-            >
-              <Ionicons name="time-outline" size={14} color="#E5E7EB" />
-              <Text style={styles.bannerGhostText}>History</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.bannerGhostBtn}
-              onPress={() => {
-                setConversationId(null);
-                setMessages([]);
-                setError(null);
-              }}
-            >
-              <Ionicons name="add-outline" size={15} color="#FFFFFF" />
-              <Text style={styles.bannerGhostText}>New</Text>
-            </TouchableOpacity>
-          </View>
+        <View style={styles.bannerActions}>
+          <TouchableOpacity
+            style={styles.bannerGhostBtn}
+            onPress={() => {
+              triggerSelectionHaptic();
+              navigation.navigate('ConversationHistory');
+            }}
+            hitSlop={6}
+            accessibilityLabel="Conversation history"
+          >
+            <Ionicons name="time-outline" size={16} color="#E5E7EB" />
+            <Text style={styles.bannerGhostText}>History</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.bannerGhostBtn}
+            onPress={() => {
+              triggerSelectionHaptic();
+              setConversationId(null);
+              setMessages([]);
+              setError(null);
+              setLastFailedQuestion(null);
+            }}
+            hitSlop={6}
+            accessibilityLabel="New conversation"
+          >
+            <Ionicons name="add-outline" size={17} color="#FFFFFF" />
+            <Text style={styles.bannerGhostText}>New</Text>
+          </TouchableOpacity>
         </View>
+      </View>
 
-        {/* Message List */}
-        {loadingHistory ? (
-          <View style={styles.centered}>
-            <ActivityIndicator size="large" color={Colors.accent} />
-            <Text style={styles.loadingText}>Loading conversation...</Text>
-          </View>
-        ) : (
-          <FlatList
-            ref={listRef}
-            data={messages}
-            keyExtractor={(item, idx) => `${item.id}-${idx}`}
-            contentContainerStyle={styles.chatContent}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-            ListEmptyComponent={
-              <View style={styles.welcomeWrap}>
-                <View style={styles.welcomeHeader}>
-                  <View style={styles.welcomeIcon}>
-                    <Ionicons name="sparkles" size={20} color={Colors.accent} />
-                  </View>
-                  <Text style={styles.welcomeTitle}>
-                    Ask about your {selectedVehicle.brand} {selectedVehicle.model}
-                  </Text>
-                  <Text style={styles.welcomeSub}>
-                    Answers are grounded strictly in the official {selectedVehicle.year} manual
-                    with verifiable page references.
-                  </Text>
-                </View>
-
-                <Text style={styles.suggestionsLabel}>SUGGESTED QUESTIONS</Text>
-                <View style={styles.suggestionsList}>
-                  {SUGGESTED_QUESTIONS.map((q) => (
-                    <TouchableOpacity
-                      key={q.text}
-                      style={[styles.suggestionChip, Shadows.card]}
-                      onPress={() => sendQuestion(q.text)}
-                      activeOpacity={0.8}
-                    >
-                      <View style={styles.suggestionIcon}>
-                        <Ionicons name={q.icon} size={16} color={Colors.accent} />
-                      </View>
-                      <Text style={styles.suggestionChipText}>{q.text}</Text>
-                      <Ionicons name="arrow-forward" size={14} color={Colors.textSubtle} />
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
+      {/* Message List */}
+      {loadingHistory ? (
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={Colors.accent} />
+          <Text style={styles.loadingText}>Loading conversation...</Text>
+        </View>
+      ) : (
+        <FlatList
+          ref={listRef}
+          data={messages}
+          keyExtractor={(item, idx) => `${item.id}-${idx}`}
+          contentContainerStyle={styles.chatContent}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => {
+            if (messages.length > 0) {
+              listRef.current?.scrollToEnd({ animated: true });
             }
-            renderItem={({ item }) => {
-              const isUser = item.role === 'USER';
-              if (isUser) {
-                return (
-                  <View style={styles.userRow}>
-                    <View style={styles.userBubble}>
-                      <Text style={styles.userBubbleText}>{item.content}</Text>
-                    </View>
-                  </View>
-                );
-              }
+          }}
+          ListEmptyComponent={
+            <View style={styles.welcomeWrap}>
+              <View style={styles.welcomeHeader}>
+                <View style={styles.welcomeIcon}>
+                  <Ionicons name="sparkles" size={20} color={Colors.accent} />
+                </View>
+                <Text style={styles.welcomeTitle}>
+                  Ask about your {selectedVehicle.brand} {selectedVehicle.model}
+                </Text>
+                <Text style={styles.welcomeSub}>
+                  Grounded strictly in the official {selectedVehicle.year} owner&apos;s manual with
+                  verifiable page references.
+                </Text>
+              </View>
 
+              <Text style={styles.suggestionsLabel}>SUGGESTED QUESTIONS</Text>
+              <View style={styles.suggestionsList}>
+                {SUGGESTED_QUESTIONS.map((q) => (
+                  <TouchableOpacity
+                    key={q.text}
+                    style={[styles.suggestionChip, Shadows.card]}
+                    onPress={() => sendQuestion(q.text)}
+                    activeOpacity={0.8}
+                  >
+                    <View style={styles.suggestionIcon}>
+                      <Ionicons name={q.icon} size={16} color={Colors.accent} />
+                    </View>
+                    <Text style={styles.suggestionChipText}>{q.text}</Text>
+                    <Ionicons name="arrow-forward" size={14} color={Colors.textSubtle} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          }
+          renderItem={({ item }) => {
+            const isUser = item.role === 'USER';
+            if (isUser) {
               return (
-                <View style={styles.assistantRow}>
-                  <View style={styles.assistantAvatar}>
-                    <Ionicons name="car-sport" size={14} color="#FFFFFF" />
-                  </View>
-                  <View style={[styles.assistantBubble, Shadows.card]}>
-                    <StructuredAssistantMessage message={item} />
+                <View style={styles.userRow}>
+                  <View style={styles.userBubble}>
+                    <Text style={styles.userBubbleText}>{item.content}</Text>
                   </View>
                 </View>
               );
-            }}
-          />
-        )}
+            }
 
-        {/* Animated Typing Indicator */}
-        {sending && (
-          <TypingIndicator
-            vehicleLabel={`${selectedVehicle.brand} ${selectedVehicle.model}`}
-          />
-        )}
+            return (
+              <View style={styles.assistantRow}>
+                <View style={styles.assistantAvatar}>
+                  <Ionicons name="car-sport" size={14} color="#FFFFFF" />
+                </View>
+                <View style={[styles.assistantBubble, Shadows.card]}>
+                  <StructuredAssistantMessage message={item} />
+                </View>
+              </View>
+            );
+          }}
+        />
+      )}
 
-        {/* Error Banner */}
-        {error ? (
-          <View style={styles.errorBanner} testID="chat-error-banner">
-            <Ionicons name="alert-circle" size={16} color={Colors.danger} />
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        ) : null}
+      {/* Animated Typing Indicator */}
+      {sending && (
+        <TypingIndicator
+          vehicleLabel={`${selectedVehicle.brand} ${selectedVehicle.model}`}
+        />
+      )}
 
-        {/* Input Composer */}
-        <View style={styles.composerOuter}>
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.input}
-              placeholder={`Ask about your ${selectedVehicle.brand} ${selectedVehicle.model}...`}
-              placeholderTextColor={Colors.textSubtle}
-              value={input}
-              onChangeText={setInput}
-              editable={!sending}
-              multiline
-              maxLength={MAX_QUESTION_LENGTH}
-              onSubmitEditing={() => {
-                if (Platform.OS === 'web' && isQuestionValid) sendQuestion(input);
-              }}
-              testID="chat-question-input"
-            />
+      {/* Error Banner */}
+      {error ? (
+        <View style={styles.errorBanner} testID="chat-error-banner">
+          <Ionicons name="alert-circle" size={16} color={Colors.danger} />
+          <Text style={styles.errorText}>{error}</Text>
+          {lastFailedQuestion ? (
             <TouchableOpacity
-              style={[styles.sendBtn, (!isQuestionValid || sending) && styles.sendBtnDisabled]}
-              onPress={() => sendQuestion(input)}
-              disabled={!isQuestionValid || sending}
-              testID="chat-send-button"
-              activeOpacity={0.85}
+              style={styles.retryChip}
+              onPress={() => sendQuestion(lastFailedQuestion)}
+              hitSlop={6}
             >
-              <Ionicons name="send" size={16} color="#FFFFFF" />
-              <Text style={styles.sendBtnText}>Send</Text>
+              <Text style={styles.retryChipText}>Retry</Text>
             </TouchableOpacity>
-          </View>
-          {isTooShort ? (
-            <Text style={styles.validationHint} testID="chat-length-hint">
-              Enter at least {MIN_QUESTION_LENGTH} characters ({trimmedInput.length}/{MIN_QUESTION_LENGTH})
-            </Text>
           ) : null}
         </View>
+      ) : null}
+
+      {/* Native Mobile Input Composer */}
+      <View style={styles.composerOuter}>
+        <View style={styles.inputRow}>
+          <TextInput
+            style={styles.input}
+            placeholder={`Ask about your ${selectedVehicle.brand} ${selectedVehicle.model}...`}
+            placeholderTextColor={Colors.textSubtle}
+            value={input}
+            onChangeText={setInput}
+            editable={!sending}
+            multiline
+            maxLength={MAX_QUESTION_LENGTH}
+            textAlignVertical="center"
+            testID="chat-question-input"
+          />
+          <TouchableOpacity
+            style={[styles.sendBtn, (!isQuestionValid || sending) && styles.sendBtnDisabled]}
+            onPress={() => sendQuestion(input)}
+            disabled={!isQuestionValid || sending}
+            testID="chat-send-button"
+            accessibilityLabel="Send question"
+            accessibilityRole="button"
+            activeOpacity={0.85}
+          >
+            <Ionicons name="send" size={17} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+        {isTooShort ? (
+          <Text style={styles.validationHint} testID="chat-length-hint">
+            Enter at least {MIN_QUESTION_LENGTH} characters ({trimmedInput.length}/
+            {MIN_QUESTION_LENGTH})
+          </Text>
+        ) : null}
       </View>
     </KeyboardAvoidingView>
   );
@@ -313,28 +367,20 @@ export const ChatAssistantScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
-  chatShell: {
-    flex: 1,
-    maxWidth: Layout.maxChatWidth,
-    width: '100%',
-    alignSelf: 'center',
-    backgroundColor: Colors.background,
-  },
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10 },
   loadingText: { fontSize: 13, color: Colors.textSecondary },
   emptyVehicleContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: Spacing.xl,
     backgroundColor: Colors.background,
   },
   emptyCard: {
-    maxWidth: 440,
     width: '100%',
     backgroundColor: Colors.surface,
-    borderRadius: 20,
-    padding: 28,
+    borderRadius: Radius.xl,
+    padding: Spacing.xxl,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: Colors.border,
@@ -348,7 +394,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  emptyTitle: { fontSize: 21, fontWeight: '800', color: Colors.textPrimary, marginBottom: 8 },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.textPrimary,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
   emptySubtitle: {
     fontSize: 14,
     color: Colors.textSecondary,
@@ -359,35 +411,37 @@ const styles = StyleSheet.create({
   selectVehicleBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
     backgroundColor: Colors.accent,
     paddingHorizontal: 22,
-    paddingVertical: 14,
-    borderRadius: 12,
+    minHeight: 48,
+    borderRadius: Radius.md,
+    width: '100%',
   },
-  selectVehicleBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
+  selectVehicleBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 15 },
   vehicleBanner: {
     backgroundColor: Colors.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 12,
+    gap: 10,
   },
   bannerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   bannerCarIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     backgroundColor: 'rgba(255,255,255,0.1)',
     borderWidth: 1,
     borderColor: 'rgba(220,38,38,0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bannerLabel: { color: '#FCA5A5', fontSize: 10, fontWeight: '700', letterSpacing: 0.9 },
-  bannerTitle: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
+  bannerLabel: { color: '#FCA5A5', fontSize: 9, fontWeight: '700', letterSpacing: 0.9 },
+  bannerTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   bannerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   bannerGhostBtn: {
     flexDirection: 'row',
@@ -395,13 +449,14 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: 'rgba(255,255,255,0.12)',
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingVertical: 7,
+    borderRadius: Radius.sm,
+    minHeight: 34,
   },
   bannerGhostText: { color: '#FFFFFF', fontSize: 12, fontWeight: '600' },
-  chatContent: { padding: 16, gap: 16, paddingBottom: 24 },
-  welcomeWrap: { paddingTop: 12, gap: 12 },
-  welcomeHeader: { alignItems: 'center', paddingHorizontal: 12, marginBottom: 8, gap: 6 },
+  chatContent: { padding: Spacing.md, gap: 14, paddingBottom: 20 },
+  welcomeWrap: { paddingTop: 10, gap: 10 },
+  welcomeHeader: { alignItems: 'center', paddingHorizontal: 12, marginBottom: 6, gap: 6 },
   welcomeIcon: {
     width: 44,
     height: 44,
@@ -411,10 +466,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.accentBorder,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   welcomeTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '800',
     color: Colors.textPrimary,
     textAlign: 'center',
@@ -423,8 +478,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.textSecondary,
     textAlign: 'center',
-    lineHeight: 20,
-    maxWidth: 480,
+    lineHeight: 19,
   },
   suggestionsLabel: {
     fontSize: 11,
@@ -433,17 +487,18 @@ const styles = StyleSheet.create({
     letterSpacing: 0.9,
     marginTop: 4,
   },
-  suggestionsList: { gap: 9 },
+  suggestionsList: { gap: 8 },
   suggestionChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     backgroundColor: Colors.surface,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    borderRadius: Radius.md,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
     borderWidth: 1,
     borderColor: Colors.border,
+    minHeight: 52,
   },
   suggestionIcon: {
     width: 32,
@@ -455,25 +510,26 @@ const styles = StyleSheet.create({
   },
   suggestionChipText: {
     color: Colors.textPrimary,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     flex: 1,
+    lineHeight: 18,
   },
   userRow: { alignItems: 'flex-end', width: '100%' },
   userBubble: {
-    maxWidth: '82%',
+    maxWidth: '84%',
     backgroundColor: Colors.primary,
     borderRadius: 16,
     borderBottomRightRadius: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
   },
-  userBubbleText: { color: '#FFFFFF', fontSize: 14, lineHeight: 21 },
-  assistantRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, width: '100%' },
+  userBubbleText: { color: '#FFFFFF', fontSize: 14, lineHeight: 20 },
+  assistantRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, width: '100%' },
   assistantAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 9,
     backgroundColor: Colors.primary,
     borderBottomWidth: 2,
     borderBottomColor: Colors.accent,
@@ -483,11 +539,10 @@ const styles = StyleSheet.create({
   },
   assistantBubble: {
     flex: 1,
-    maxWidth: '90%',
     backgroundColor: Colors.surface,
     borderRadius: 16,
     borderTopLeftRadius: 4,
-    padding: 16,
+    padding: 14,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -498,49 +553,55 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.dangerBg,
     borderTopWidth: 1,
     borderColor: Colors.dangerBorder,
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  errorText: { color: Colors.danger, fontSize: 13, fontWeight: '600', flex: 1 },
+  errorText: { color: Colors.danger, fontSize: 12, fontWeight: '600', flex: 1 },
+  retryChip: {
+    backgroundColor: Colors.danger,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: Radius.sm,
+  },
+  retryChipText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   composerOuter: {
     backgroundColor: Colors.surface,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: 10,
+    gap: 8,
   },
   input: {
     flex: 1,
     backgroundColor: Colors.surfaceMuted,
-    borderRadius: 14,
-    paddingHorizontal: 15,
-    paddingVertical: 11,
-    maxHeight: 110,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: 44,
+    maxHeight: 108,
     fontSize: 14,
     color: Colors.textPrimary,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   sendBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: Colors.accent,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sendBtnDisabled: { backgroundColor: Colors.textSubtle },
-  sendBtnText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
   validationHint: {
-    marginTop: 6,
-    marginLeft: 4,
-    fontSize: 12,
+    marginTop: 5,
+    marginLeft: 12,
+    fontSize: 11,
     color: Colors.textMuted,
   },
 });

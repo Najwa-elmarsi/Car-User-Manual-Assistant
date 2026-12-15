@@ -1,0 +1,1241 @@
+{
+  "generated_at": "2026-12-14T21:38:46.447391+00:00",
+  "backend_url": "http://localhost:8082/api",
+  "judge_llm": "gemini/gemini-3.5-flash-lite",
+  "judge_embeddings": "ollama/nomic-embed-text",
+  "total_dataset_samples": 20,
+  "evaluated_samples": 20,
+  "skipped_unindexed": [],
+  "aggregate_metrics": {
+    "faithfulness": 0.6947,
+    "answer_relevancy": 0.922,
+    "context_precision": 0.7208,
+    "context_recall": 0.9
+  },
+  "overall_score": 0.798,
+  "global_score_weights": {
+    "faithfulness": 0.3,
+    "context_recall": 0.25,
+    "context_precision": 0.25,
+    "answer_relevancy": 0.2
+  },
+  "global_score_formula": "0.30×Faithfulness + 0.25×ContextRecall + 0.25×ContextPrecision + 0.20×AnswerRelevancy",
+  "difficulty_breakdown": {
+    "simple": {
+      "count": 7,
+      "faithfulness": 0.7952,
+      "answer_relevancy": 0.9542,
+      "context_precision": 0.7619,
+      "context_recall": 1.0,
+      "overall_score": 0.8699
+    },
+    "complex": {
+      "count": 7,
+      "faithfulness": 0.5911,
+      "answer_relevancy": 0.918,
+      "context_precision": 0.7976,
+      "context_recall": 0.7857,
+      "overall_score": 0.7568
+    },
+    "multi_info": {
+      "count": 6,
+      "faithfulness": 0.6984,
+      "answer_relevancy": 0.8891,
+      "context_precision": 0.5833,
+      "context_recall": 0.9167,
+      "overall_score": 0.7623
+    }
+  },
+  "interpretations": {
+    "faithfulness": "Niveau Modéré (à optimiser) : mesure si chaque affirmation de la réponse est strictement soutenue par les passages du manuel récupérés.",
+    "answer_relevancy": "Niveau Solide : mesure l'adéquation directe entre la question posée et la réponse générée par le LLM.",
+    "context_precision": "Niveau Modéré (à optimiser) : évalue la proportion et le rang des passages véritablement pertinents dans le Top-K ChromaDB.",
+    "context_recall": "Niveau Solide : vérifie si l'ensemble des faits clés de la référence ont bien été retrouvés dans ChromaDB."
+  },
+  "weak_points": [
+    {
+      "metric": "Faithfulness",
+      "severity": "MEDIUM",
+      "issue": "Score de fidélité à 69.5% : certaines formulations dépassent ou résument approximativement les extraits récupérés.",
+      "recommendation": "Renforcer les contraintes anti-extrapolation dans le prompt système, maintenir une température ≤ 0.1 ou passer à un modèle générateur plus grand."
+    },
+    {
+      "metric": "Context Precision",
+      "severity": "MEDIUM",
+      "issue": "Précision documentaire à 72.1% : des passages peu utiles remontent dans les premiers rangs.",
+      "recommendation": "Ajouter un reranker cross-encoder après ChromaDB, nettoyer les en-têtes/pieds de page répétitifs lors de l'extraction PDF et ajuster RAG_SIMILARITY_THRESHOLD."
+    },
+    {
+      "metric": "Question RAGAS-12 (complex)",
+      "severity": "HIGH",
+      "issue": "Moyenne basse (35.4%) sur : « What are the coverage tiers of the Federal Emission Warranty provided by Hyundai, and how do they compare to the federal government's minimum requirement? ».",
+      "recommendation": "Vérifier les pages attendues vs les passages réellement récupérés par ChromaDB et inspecter le découpage des tableaux/sections."
+    },
+    {
+      "metric": "Question RAGAS-05 (simple)",
+      "severity": "MEDIUM",
+      "issue": "Moyenne basse (61.1%) sur : « What is the warranty coverage period for Paint and for Adjustments on a 2022 Hyundai vehicle? ».",
+      "recommendation": "Vérifier les pages attendues vs les passages réellement récupérés par ChromaDB et inspecter le découpage des tableaux/sections."
+    },
+    {
+      "metric": "Question RAGAS-17 (multi_info)",
+      "severity": "MEDIUM",
+      "issue": "Moyenne basse (63.8%) sur : « What are the escalation steps if a customer is unsatisfied with dealership service, what is Hyundai Customer Care's mailing address and email, and what phone number initiates BBB AUTO LINE arbitration? ».",
+      "recommendation": "Vérifier les pages attendues vs les passages réellement récupérés par ChromaDB et inspecter le découpage des tableaux/sections."
+    }
+  ],
+  "summary": "Campagne RAGAS exécutée sur 20 question(s) métier avec un score global pondéré de 79.8%. Faithfulness=0.6947, Answer Relevancy=0.922, Context Precision=0.7208, Context Recall=0.9.",
+  "samples": [
+    {
+      "id": "RAGAS-01",
+      "difficulty": "simple",
+      "category": "roadside_phone",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What toll-free phone number should a customer call for Hyundai Roadside Assistance, and when and where is the service available?",
+      "reference": "Customers should call the toll-free Hyundai Roadside Assistance number 1-800-243-7766. The service is available 24 hours a day, 365 days a year, in all 50 U.S. states and Canada.",
+      "expected_pages": [
+        7
+      ],
+      "answer": "**Answer:**\nThe toll-free phone number for Hyundai Roadside Assistance is 1-800-243-7766.\n\n**Details:**\nThis number is available 24 hours a day, 365 days a year, in all 50 states and Canada.\n\n**Source:**\nHyundai Roadside Assistance Program, as stated in the 2022 Hyundai Owner's Handbook & Warranty Information, Manual Excerpt 1, Page 7, Section 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM.",
+      "grounded": true,
+      "latency_ms": 181030,
+      "retrieved_contexts": [
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nHYUNDAI ROADSIDE ASSISTANCE PROGRAM TO RECEIVE ASSISTANCE CALL 1-800-243-7766\n\nThe Hyundai Roadside Assistance Program reflects Hyundai’s A toll-free call to the Hyundai Roadside Assistance line will provide you\ncommitment to your complete satisfaction with the Hyundai ownership with assistance for various Roadside Events. See \"Coverage\" section\nexperience. It is available to you in all 50 states and Canada, 24 hours a for details on program coverage. To receive Roadside Assistance, call\nday, 365 days a year. the Hyundai Roadside Assistance Program phone number, and provide\na representative with the following:\n60 MONTHS/UNLIMITED MILES COVERAGE\nRoadside Assistance is provided on all new 2022 model Hyundai o Your Name\n\nvehicles from the date the vehicle is delivered to the frst retail buyer o V ehicle Identification Number (VIN) located on the driver’s side\n\nor otherwise put into use (in-service date), whichever is earlier, for a dashboard\n\nperiod of 60 months/unlimited miles. o Vehicle Mileage\no Vehicle Location\no Description of your vehicle’s problem\n\n5\n\nHyundai USA ALL 22MY(Main)210201.indd 5 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n2",
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nCOVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or\n\nThe Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the disablement is a\n\nfollowing services: warrantable issue, please contact the Hyundai Customer Care's toll\nfree number at 1-800-633-5151 to request reimbursement.\n\no N ational Hyundai Dealership Locator Service provides you with the o E xamples of non-warranty related tows would include accidents or\n\nlocation or phone number of Hyundai Dealerships or Authorized any other tow incident that is not the result of a defect in materials\n\nService Facilities in the United States. or workmanship.\n\no Roadside Events are defned as either: o T rip Interruption Benefit: In the event a warrantable mechanical\n\n1. T owing: Transport for your vehicle to the nearest Hyundai disablement occurs more than 150 miles away from home, and your\n\nDealership or Authorized Service Facility, in the unlikely event vehicle is disabled overnight due to a repair in process, Hyundai\n\nyour vehicle is inoperable, or Roadside Assistance will reimburse you for reasonable expenses for\n\n2. Roadside Services: meals, lodging, or alternate transportation. Trip Interruption Benefit\n\n- Dead Battery/Jump Start is limited to $100 per day, subject to a three-day maximum limit per\n\n- F lat Tire Change incident.\n\n( except vehicles that have been supplied with the Tire o\tIncidental or Consequential Damages associated with a vehicle\n\nMobility Kit instead of a spare tire) failure, including without limitation loss of time; inconvenience;\n\n- Lock Out Service (keys locked in car) cost of transportation; telephone calls and lodging; loss of personal\n\n- G as Delivery (up to three gallons, where permissible, at no or commercial property; loss of pay or revenue; and loss of use of\n\ncharge when you run out) the vehicle, are not covered under this Program.\n\n6\n\nHyundai USA ALL 22MY(Main)210201.indd 6 2021-02-01 �� 2:50:17 SECTION 2",
+        "SECTION 3 CONSUMER INFORMATION\n\nHYUNDAI’S CONSUMER ASSISTANCE PROCESS 2) S hould you require additional assistance, speak with the Service\n\nHyundai is dedicated to achieving the highest level of consumer Manager or General Manager at the dealership.\n\nsatisfaction with our product through quality design and workmanship 3) A fter consulting with your dealership, if you feel additional\n\nand customer service. Your Hyundai dealership is in the best position to clarifcation or help is needed, write or call Hyundai Customer Care :\n\nassist you with your sales, service or parts needs.\nHyundai Customer Care\n\nIn the event you have a concern with your vehicle, being able to PO Box 20850\n\nprovide the information below will be helpful in seeking assistance: Fountain Valley, CA 92728\n1-800-633-5151\n\n- Name and address Consumeraffairs@hmausa.com\n\n- Vehicle model and model year\n- Date of purchase Hyundai Customer Care representatives are available Monday through\n\n- Vehicle Identifcation Number Friday, between the hours of 6:00 AM and 5:00 PM PST and Saturday\n\n(a 17-Digit number found on driver’s side dashboard) between 6:30 AM and 3:00 PM PST (English). For Hyundai Customer\n\n- Current mileage Care assistance in Spanish or Korean, representatives are available\n\n- Selling and servicing dealership Monday through Friday between 6:30 AM and 3:00 PM PST. They are\n\n- Service history of your vehicle prepared to answer any questions regarding your Hyundai, and may\n\n- Brief description of concern also provide assistance in getting your concern resolved through the\n\n- Day/evening telephone number dealership.\n\n- What you are seeking\n\nWe recommend you use the following steps to resolve your vehicle's\nperformance or servicing concerns:\n\n1) F irst, speak to the Service Advisor at the dealership. This person is in\nthe best position to respond to your concerns.\n\n8\n\nHyundai USA ALL 22MY(Main)210201.indd 8 2021-02-01 �� 2:50:17 SECTION 3"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 7,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.8589087128639221,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM HYUNDAI ROADSIDE ASSISTANCE PROGRAM TO RECEIVE ASSISTANCE CALL 1-800-243-7766 The Hyundai Roadside Assistance Program reflects Hyundai’s A toll-free call to the Hyundai Roadside Assistance li..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 8,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.8111439943313599,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM COVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or The Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the dis..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 10,
+          "section": "SECTION 3 CONSUMER INFORMATION",
+          "language": "en",
+          "similarityScore": 0.8035643100738525,
+          "excerpt": "SECTION 3 CONSUMER INFORMATION HYUNDAI’S CONSUMER ASSISTANCE PROCESS 2) S hould you require additional assistance, speak with the Service Hyundai is dedicated to achieving the highest level of consumer Manager or General Manager at the d..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.8333,
+        "answer_relevancy": 0.9411,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-02",
+      "difficulty": "simple",
+      "category": "roadside_duration",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What is the duration and mileage coverage of the Hyundai Roadside Assistance Program on a new 2022 Hyundai vehicle?",
+      "reference": "The Hyundai Roadside Assistance Program provides coverage for 60 months (5 years) with unlimited miles on all new 2022 model Hyundai vehicles.",
+      "expected_pages": [
+        7
+      ],
+      "answer": "**Answer:**\nThe Hyundai Roadside Assistance Program provides 60 months/unlimited miles of coverage on all new 2022 model Hyundai vehicles from the date the vehicle is delivered to the first retail buyer or otherwise put into use (in-service date), whichever is earlier.\n\n**Details:**\nThe program covers the vehicle for 60 months (5 years) or unlimited miles, whichever comes first. This means that as long as the vehicle is under the 60-month/5-year coverage period, you will be eligible for roadside assistance.\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 7 | Section: SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+      "grounded": true,
+      "latency_ms": 98133,
+      "retrieved_contexts": [
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nHYUNDAI ROADSIDE ASSISTANCE PROGRAM TO RECEIVE ASSISTANCE CALL 1-800-243-7766\n\nThe Hyundai Roadside Assistance Program reflects Hyundai’s A toll-free call to the Hyundai Roadside Assistance line will provide you\ncommitment to your complete satisfaction with the Hyundai ownership with assistance for various Roadside Events. See \"Coverage\" section\nexperience. It is available to you in all 50 states and Canada, 24 hours a for details on program coverage. To receive Roadside Assistance, call\nday, 365 days a year. the Hyundai Roadside Assistance Program phone number, and provide\na representative with the following:\n60 MONTHS/UNLIMITED MILES COVERAGE\nRoadside Assistance is provided on all new 2022 model Hyundai o Your Name\n\nvehicles from the date the vehicle is delivered to the frst retail buyer o V ehicle Identification Number (VIN) located on the driver’s side\n\nor otherwise put into use (in-service date), whichever is earlier, for a dashboard\n\nperiod of 60 months/unlimited miles. o Vehicle Mileage\no Vehicle Location\no Description of your vehicle’s problem\n\n5\n\nHyundai USA ALL 22MY(Main)210201.indd 5 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n2",
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nEXCLUSIONS Hyundai Motor America (HMA) reserves the right to limit services\n\nRoadside Assistance is not available for off-road conditions, or or reimbursement to any owner or driver when, in Hyundai Motor\n\nconditions manifesting themselves off-road. To receive service, the America’s judgment, the claims are excessive in frequency or type of\n\nvehicle must be accessible from a publicly maintained road. occurrence.\n\nRoadside Assistance is not an Authorized Service Facility and is NOT\nA WARRANTY. For a description of the warranty covering your 2022\nHyundai, see the Hyundai New Vehicle Limited Warranty Section of this\nOwner's Handbook. Roadside Assistance is a limited service, provided to\nyou to help minimize any unforeseen vehicle operation inconvenience.\n\nThe Hyundai Roadside Assistance Program does not include\nreimbursement for any costs/charges for repairs, parts, labor, property\nloss or any other expense incurred as a result of accident/collision,\nvehicle abuse, racing, vandalism or other items not covered by the\nHyundai New Vehicle Limited Warranty. Also excluded are services for\nsnow tires, repair to studs, mounting or demounting of snow chains,\nand any fnes, fees or taxes associated with impound towing as a result\nof any actual or alleged violation of any law or regulation.\n\n7\n\nHyundai USA ALL 22MY(Main)210201.indd 7 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n2",
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nCOVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or\n\nThe Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the disablement is a\n\nfollowing services: warrantable issue, please contact the Hyundai Customer Care's toll\nfree number at 1-800-633-5151 to request reimbursement.\n\no N ational Hyundai Dealership Locator Service provides you with the o E xamples of non-warranty related tows would include accidents or\n\nlocation or phone number of Hyundai Dealerships or Authorized any other tow incident that is not the result of a defect in materials\n\nService Facilities in the United States. or workmanship.\n\no Roadside Events are defned as either: o T rip Interruption Benefit: In the event a warrantable mechanical\n\n1. T owing: Transport for your vehicle to the nearest Hyundai disablement occurs more than 150 miles away from home, and your\n\nDealership or Authorized Service Facility, in the unlikely event vehicle is disabled overnight due to a repair in process, Hyundai\n\nyour vehicle is inoperable, or Roadside Assistance will reimburse you for reasonable expenses for\n\n2. Roadside Services: meals, lodging, or alternate transportation. Trip Interruption Benefit\n\n- Dead Battery/Jump Start is limited to $100 per day, subject to a three-day maximum limit per\n\n- F lat Tire Change incident.\n\n( except vehicles that have been supplied with the Tire o\tIncidental or Consequential Damages associated with a vehicle\n\nMobility Kit instead of a spare tire) failure, including without limitation loss of time; inconvenience;\n\n- Lock Out Service (keys locked in car) cost of transportation; telephone calls and lodging; loss of personal\n\n- G as Delivery (up to three gallons, where permissible, at no or commercial property; loss of pay or revenue; and loss of use of\n\ncharge when you run out) the vehicle, are not covered under this Program.\n\n6\n\nHyundai USA ALL 22MY(Main)210201.indd 6 2021-02-01 �� 2:50:17 SECTION 2"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 7,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.876193642616272,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM HYUNDAI ROADSIDE ASSISTANCE PROGRAM TO RECEIVE ASSISTANCE CALL 1-800-243-7766 The Hyundai Roadside Assistance Program reflects Hyundai’s A toll-free call to the Hyundai Roadside Assistance li..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 9,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.8018183708190918,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM EXCLUSIONS Hyundai Motor America (HMA) reserves the right to limit services Roadside Assistance is not available for off-road conditions, or or reimbursement to any owner or driver when, in H..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 8,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.7977950572967529,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM COVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or The Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the dis..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.8,
+        "answer_relevancy": 0.9845,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-03",
+      "difficulty": "simple",
+      "category": "new_vehicle_warranty",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What is the duration and mileage limit of the 2022 Hyundai New Vehicle Limited Warranty?",
+      "reference": "The 2022 Hyundai New Vehicle Limited Warranty covers defects in material or workmanship for 5 years or 60,000 miles, whichever occurs first.",
+      "expected_pages": [
+        18,
+        21
+      ],
+      "answer": "**Answer:**\nThe 2022 Hyundai New Vehicle Limited Warranty covers the vehicle for 5 years or 60,000 miles, whichever occurs first.\n\n**Details:**\nThe warranty period begins on the date of original delivery or the date of first use of the vehicle. The warranty covers repairs or replacement of powertrain components, including engine and transmission components, under normal use and maintenance, except for items specifically referred to in the section \"What is Not Covered.\"\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 27 | Section: SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)",
+      "grounded": true,
+      "latency_ms": 96462,
+      "retrieved_contexts": [
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTOR\n\nHyundai Motor America (HMA) warrants your new 2022 Hyundai\nvehicle pursuant to the limited warranties described in this Owner's\nHandbook.\n\nLIMITATIONS\nAny implied warranty of merchantability or fitness for a particular\npurpose is limited to the duration of these written warranties, except\nwhere the duration of implied warranties is limited by state law, in which\ncase the state law duration limit shall apply. Some states do not allow\nlimitations on how long an implied warranty lasts, so the above limitation\nmay not apply to you.\n\nThese stated warranties give you specific legal rights. You may have\nother rights, which vary from state to state depending upon applicable\nstate law.\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING WITHOUT\nLIMITATION, LOSS OF TIME, INCONVENIENCE, LOSS OF USE OF THE\nVEHICLE, OR COMMERCIAL LOSS ARE NOT COVERED UNDER THIS\nWARRANTY.\n\nSome states do not allow the exclusion or limitation of incidental or\nconsequential damages, so the above limitation or exclusion may not\napply to you.\n\n17\n\nHyundai USA ALL 22MY(Main)210201.indd 17 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5",
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTY TRANSFERABILITY WARRANTY JURISDICTION\n\nThe New Vehicle Limited, Anti-Perforation Limited, Federal Emission These warranties apply to vehicles manufactured to United StatesPerformance, Federal Emission Design and Defect, California specifications which are distributed by Hyundai Motor America\nEmission Control Systems, and Replacement Parts and Accessories and registered and normally operated in the 50 United States and\nLimited warranty coverage described in this handbook apply to the Washington, D.C. Vehicles manufactured to other than United Statesvehicle regardless of a change in ownership, and are transferable to specifications, distributed by other than HMA, or registered and\nsubsequent owners. normally operated outside the 50 United States and Washington, D.C.,\nare entitled to warranty service on the basis of the warranty applicable\nThe 10 years/100,000 miles Powertrain Limited Warranty is not to such other distributing country.\ntransferable and applies only to the original owner, as defned under\n\"Original Owner\" included in the Powertrain Limited Warranty (Original JUDGMENT OF ALL WARRANTY MATTERS\nOwner) section of this Owner's Handbook. Hyundai Motor America reserves the right to furnish the fnal decisions\nin all warranty matters.\n\n18\n\nHyundai USA ALL 22MY(Main)210201.indd 18 2021-02-01 �� 2:50:17 SECTION 5",
+        "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)\n\nWHAT IS COVERED WARRANTY PERIOD\n\nRepair or replacement of powertrain components listed below, For original owners only, this Powertrain Limited Warranty will begin\noriginally manufactured or installed by Hyundai Motor Company, upon expiration of the 5 years/60,000 miles New Vehicle Limited\nHyundai Motor Group, Hyundai Motor Manufacturing Alabama Warranty, and will continue to cover the Engine and Transmission/\n(HMMA), Kia Motors Manufacturing Georgia (KMMG) or Kia Transaxle powertrain components listed on the following page up to\nManufacturing Mexico (KMM) that are found to be defective in material 10 years from the date of original delivery or the date of frst use, or\nor factory workmanship under normal use and maintenance, except 100,000 miles, whichever occurs frst. The Powertrain Limited Warranty\nany item specifcally referred to in the section \"What is Not Covered.\" is not transferable to any subsequent owner. For subsequent owners,\nTowing expense to the nearest Hyundai dealership or authorized powertrain components are covered under the New Vehicle Limited\nservice location is covered when the vehicle is inoperable due to Warranty for 5 years/60,000 miles, whichever occurs frst.\na warrantable defect within 5 years from the date of original retail\ndelivery or date of first use, or 60,000 miles, whichever occurs first. The Powertrain Limited Warranty excludes coverage for vehicles\n\"Owner’s Responsibilities\" and \"Obtaining Warranty Service\" are the placed in commercial use (e.g. taxi, route delivery, rental, etc.).\nsame as specifed under the Hyundai New Vehicle Limited Warranty.\nRepairs will be made using new Hyundai Genuine Parts or Hyundai ENGINE\nauthorized remanufactured parts. Cylinder block/head and all internal parts, manifolds, timing gears,\ntiming chain, timing cover, gaskets and seals, oil pump, water pump,\nfly-wheel, oil pan assembly, rocker cover and engine mounts, and\nturbocharger.\n\n25\n\nHyundai USA ALL 22MY(Main)210201.indd 25 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n7"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 19,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8399873971939087,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTOR Hyundai Motor America (HMA) warrants your new 2022 Hyundai vehicle pursuant to the limited warranties described in this Owner's Handbook. LIMITATIONS Any implied warranty of mercha..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 20,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7946583032608032,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTY TRANSFERABILITY WARRANTY JURISDICTION The New Vehicle Limited, Anti-Perforation Limited, Federal Emission These warranties apply to vehicles manufactured to United StatesPerformance..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 27,
+          "section": "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)",
+          "language": "en",
+          "similarityScore": 0.7847834825515747,
+          "excerpt": "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER) WHAT IS COVERED WARRANTY PERIOD Repair or replacement of powertrain components listed below, For original owners only, this Powertrain Limited Warranty will begin originally ..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8969,
+        "context_precision": 0.3333,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-04",
+      "difficulty": "simple",
+      "category": "battery_12v",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "How long is an original equipment 12V battery covered under the 2022 Hyundai warranty?",
+      "reference": "An original equipment 12V battery found to be defective in material or workmanship is covered for the first 3 years from the date of original retail delivery or date of first use, or 36,000 miles, whichever occurs first.",
+      "expected_pages": [
+        18,
+        21
+      ],
+      "answer": "**Answer:**\nThe original equipment 12V battery is covered under the 2022 Hyundai warranty for the first 3 years from the date of original retail delivery or date of first use, or 36,000 miles, whichever occurs first.\n\n**Details:**\nAccording to the Hyundai New Vehicle Limited Warranty, the battery is covered for the first 3 years or 36,000 miles, whichever comes first.\n\n**Source:**\n[Excerpt 1 | Manual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 21 | Section: SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY]",
+      "grounded": true,
+      "latency_ms": 96853,
+      "retrieved_contexts": [
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWHAT IS COVERED BATTERY \n\nRepair or replacement of any component originally manufactured or An original equipment battery found to be defective in material or\ninstalled by Hyundai Motor Company, Hyundai Motor Group, Hyundai workmanship will be covered for the first 3 years from the date of\nMotor Manufacturing Alabama (HMMA), Kia Manufacturing Mexico (KMM) original retail delivery or date of frst use, or 36,000 miles, whichever\nor Kia Motors Manufacturing Georgia (KMMG) that is found to be defective occurs frst.\nin material or workmanship under normal use and maintenance, except\nany item specifically referred to in the section \"What is Not Covered.\" \tT he battery specifed in the paragraph above refers to the standard\nTowing expense to the nearest Hyundai Dealership or Authorized Service 12 Volt battery and not the Hybrid Battery, Plug-in Hybrid Battery\nFacility is covered when the vehicle is inoperable due to a warrantable nor the Electric Vehicle Battery which is covered under separate\ndefect. Repairs will be made using new Hyundai Genuine Parts or Hyundai warranty requirements.\nauthorized remanufactured parts.\nADJUSTMENTS\nWARRANTY PERIOD Most service adjustments required as a result of a manufacturing\nThe warranty period is limited to 5 years from the date of original retail deficiency are covered for the first year or 12,000 miles, whichever\ndelivery or date of frst use, or 60,000 miles, whichever occurs frst. occurs first. Thereafter, all adjustments will be considered owner\nmaintenance responsibility.\n\n19\n\nHyundai USA ALL 22MY(Main)210201.indd 19 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5",
+        "are the same as specified under the Hyundai New Vehicle your vehicle or ignoring active vehicle warnings), a collision\n\nLimited Warranty. Repairs will be made using new Hyundai Genuine or accident or the servicing or opening of the Battery by nonParts or Hyundai authorized remanufactured parts. authorized personnel, is not covered under this Battery Limited\nWarranty.\nWARRANTY PERIOD\nDamage to the Battery resulting from the following activities is also not\nThe Warranty period for the following HYBRID, PLUG-IN HYBRID, AND covered under this EV Battery Limited Warranty:\nELECTRIC VEHICLE SYSTEM components is limited to 10 years from o\tP hysically damaging the Battery, or intentionally attempting either\nthe date of original retail delivery or date of frst use, or 100,000 miles, by physical means, programming, or other methods, to extend\nwhichever occurs frst. (other than as specifed in your owner documentation) or reduce\nthe life of the Battery.\no E xposing the Battery to direct fame.\no F looding of the Battery\n\n23\n\nHyundai USA ALL 22MY(Main)210201.indd 23 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n6",
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nWHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD\n\nWarranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited to 1 year\nReplacement Part or Accessory supplied from Hyundai Motor America from the date of installation, or twelve thousand (12,000) miles of\nwhich is found to be defective in material or workmanship under service, whichever occurs frst, for Hyundai Genuine replacement parts\nnormal use and maintenance, except any item specifcally referred to supplied by HMA and purchased from and installed by an authorized\nin the section \"What is Not Covered.\" Hyundai dealership. Parts replaced under the terms of the New Vehicle\nLimited Warranty, Powertrain Limited Warranty, Federal Emission\nRepairs are to be performed using New Hyundai Genuine Parts or Defect Warranty, Federal Emission Performance Warranty or California\nHyundai authorized remanufactured parts. Emission Control Systems Warranty, are warranted for the remainder of\nthe applicable warranty which the part was previously replaced under.\nParts/Accessories that were sold and installed by an Authorized\nHyundai Dealership will be repaired or replaced without charge for Certain Emission Control System items require scheduled replacement\nparts/accessories and labor. If the parts/accessories were not originally as part of the scheduled maintenance of the vehicle (i.e. spark plugs).\ninstalled by an Authorized Hyundai Dealership, they will be repaired or Replacement of these items is warranted in normal service up to the\nreplaced without charge for parts/accessories, but labor charges will frst replacement interval only (Refer to the Hyundai Owner’s Manual\nnot be covered. and its scheduled maintenance section). Genuine Hyundai Parts and\nAccessories supplied by HMA and purchased from an authorized\nINCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A Hyundai dealership, but not installed by an authorized Hyundai\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME; dealership, are covered for twelve (12) months from the date of\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS purchase from the authorized Hyundai dealership.\nAND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nLOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nNOT COVERED UNDER THIS WARRANTY.\n\n46"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 21,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.784672200679779,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WHAT IS COVERED BATTERY  Repair or replacement of any component originally manufactured or An original equipment battery found to be defective in material or installed by Hyundai Motor Comp..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 25,
+          "section": "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY",
+          "language": "en",
+          "similarityScore": 0.763971745967865,
+          "excerpt": "are the same as specified under the Hyundai New Vehicle your vehicle or ignoring active vehicle warnings), a collision Limited Warranty. Repairs will be made using new Hyundai Genuine or accident or the servicing or opening of the Batter..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 48,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7567609548568726,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY WHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD Warranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9711,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-05",
+      "difficulty": "simple",
+      "category": "paint_adjustments",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What is the warranty coverage period for Paint and for Adjustments on a 2022 Hyundai vehicle?",
+      "reference": "On a 2022 Hyundai vehicle, Paint is covered for 3 years or 36,000 miles, and Adjustments are covered for 1 year or 12,000 miles.",
+      "expected_pages": [
+        18
+      ],
+      "answer": "**Answer:**\nThe warranty coverage period for Paint is 36 months or 36,000 miles, whichever occurs first. For Adjustments, the warranty period is 5 years from the date of original retail delivery or date of first use, or 60,000 miles, whichever occurs first. Thereafter, all adjustments will be considered owner maintenance responsibility.\n\n**Details:**\nAccording to the Hyundai Owner's Handbook & Warranty Information, the warranty coverage period for Paint is 36 months or 36,000 miles, whichever occurs first. This means that if the vehicle is still under warranty, any paint-related issues will be covered for 36 months or 36,000 miles, whichever comes first.\n\nFor Adjustments, the warranty period is 5 years from the date of original retail delivery or date of first use, or 60,000 miles, whichever occurs first. This means that if the vehicle is still under warranty, any adjustments required due to a manufacturing deficiency will be covered for 5 years or 60,000 miles, whichever comes first.\n\n**Source:**\nSection 5: Hyundai New Vehicle Limited Warranty, Hyundai Owner's Handbook & Warranty Information, Page 21.",
+      "grounded": true,
+      "latency_ms": 150210,
+      "retrieved_contexts": [
+        "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY\n\nWHAT IS COVERED WHAT IS NOT COVERED\n\nAny Hyundai vehicle body sheet metal found, under normal use, to * E xhaust system components.\nhave developed a perforation (rust hole through the body panel) from *\tC orrosion of any part of the vehicle other than body panels.\ncorrosion due to defects in material or factory workmanship. * C orrosion of body panels that have been previously repaired or\nrefnished from the original factory fnish after the date of retail sale,\nexcept for body panels repaired under this Anti-Perforation Limited WARRANTY PERIOD\nWarranty.\n7 years/unlimited mileage from the date of original retail delivery or * I NCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH\ndate of frst use. A VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF\nTIME; INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE\nOWNER’S RESPONSIBILITIES AND OBLIGATIONS CALLS AND LODGING; LOSS OF PERSONAL OR COMMERCIAL\nPROPERTY; LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE\nYour responsibilities are the same as those described in the Hyundai VEHICLE, ARE NOT COVERED UNDER THIS WARRANTY.\nNew Vehicle Limited Warranty with the exception of one additional * C orrosion of any body panel replaced after the date of retail\nrequirement: sale, except panels replaced under this Anti-Perforation Limited\n* R etain any body repair records. It may be necessary for you to show Warranty.\nthat the required anti-corrosion material has been applied to any * C orrosion other than perforation. Cosmetic or surface corrosion\npreviously replaced or repaired body components. due to defects in material or factory workmanship is covered under\nPaint Coverage for 36 months or 36,000 miles, whichever occurs\nfrst.\n* C orrosion of the exterior surface of the underbody panels such as\nfoor pan.\n\n27\n\nHyundai USA ALL 22MY(Main)210201.indd 27 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n8",
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nWHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD\n\nWarranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited to 1 year\nReplacement Part or Accessory supplied from Hyundai Motor America from the date of installation, or twelve thousand (12,000) miles of\nwhich is found to be defective in material or workmanship under service, whichever occurs frst, for Hyundai Genuine replacement parts\nnormal use and maintenance, except any item specifcally referred to supplied by HMA and purchased from and installed by an authorized\nin the section \"What is Not Covered.\" Hyundai dealership. Parts replaced under the terms of the New Vehicle\nLimited Warranty, Powertrain Limited Warranty, Federal Emission\nRepairs are to be performed using New Hyundai Genuine Parts or Defect Warranty, Federal Emission Performance Warranty or California\nHyundai authorized remanufactured parts. Emission Control Systems Warranty, are warranted for the remainder of\nthe applicable warranty which the part was previously replaced under.\nParts/Accessories that were sold and installed by an Authorized\nHyundai Dealership will be repaired or replaced without charge for Certain Emission Control System items require scheduled replacement\nparts/accessories and labor. If the parts/accessories were not originally as part of the scheduled maintenance of the vehicle (i.e. spark plugs).\ninstalled by an Authorized Hyundai Dealership, they will be repaired or Replacement of these items is warranted in normal service up to the\nreplaced without charge for parts/accessories, but labor charges will frst replacement interval only (Refer to the Hyundai Owner’s Manual\nnot be covered. and its scheduled maintenance section). Genuine Hyundai Parts and\nAccessories supplied by HMA and purchased from an authorized\nINCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A Hyundai dealership, but not installed by an authorized Hyundai\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME; dealership, are covered for twelve (12) months from the date of\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS purchase from the authorized Hyundai dealership.\nAND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nLOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nNOT COVERED UNDER THIS WARRANTY.\n\n46",
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWHAT IS COVERED BATTERY \n\nRepair or replacement of any component originally manufactured or An original equipment battery found to be defective in material or\ninstalled by Hyundai Motor Company, Hyundai Motor Group, Hyundai workmanship will be covered for the first 3 years from the date of\nMotor Manufacturing Alabama (HMMA), Kia Manufacturing Mexico (KMM) original retail delivery or date of frst use, or 36,000 miles, whichever\nor Kia Motors Manufacturing Georgia (KMMG) that is found to be defective occurs frst.\nin material or workmanship under normal use and maintenance, except\nany item specifically referred to in the section \"What is Not Covered.\" \tT he battery specifed in the paragraph above refers to the standard\nTowing expense to the nearest Hyundai Dealership or Authorized Service 12 Volt battery and not the Hybrid Battery, Plug-in Hybrid Battery\nFacility is covered when the vehicle is inoperable due to a warrantable nor the Electric Vehicle Battery which is covered under separate\ndefect. Repairs will be made using new Hyundai Genuine Parts or Hyundai warranty requirements.\nauthorized remanufactured parts.\nADJUSTMENTS\nWARRANTY PERIOD Most service adjustments required as a result of a manufacturing\nThe warranty period is limited to 5 years from the date of original retail deficiency are covered for the first year or 12,000 miles, whichever\ndelivery or date of frst use, or 60,000 miles, whichever occurs frst. occurs first. Thereafter, all adjustments will be considered owner\nmaintenance responsibility.\n\n19\n\nHyundai USA ALL 22MY(Main)210201.indd 19 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 29,
+          "section": "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7981051802635193,
+          "excerpt": "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY WHAT IS COVERED WHAT IS NOT COVERED Any Hyundai vehicle body sheet metal found, under normal use, to * E xhaust system components. have developed a perforation (rust hole through the bo..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 48,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7898530960083008,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY WHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD Warranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 21,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7854353189468384,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WHAT IS COVERED BATTERY  Repair or replacement of any component originally manufactured or An original equipment battery found to be defective in material or installed by Hyundai Motor Comp..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.5,
+        "answer_relevancy": 0.9431,
+        "context_precision": 0.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-06",
+      "difficulty": "simple",
+      "category": "ac_refrigerant",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "How long is the Air Conditioner Refrigerant Charge covered under the 2022 Hyundai warranty?",
+      "reference": "Air conditioner refrigerant charge is covered for the first 1 year from the date of original retail delivery or date of first use with unlimited mileage, unless performed as part of a warrantable repair.",
+      "expected_pages": [
+        18,
+        22
+      ],
+      "answer": "**Answer:**\nThe Air Conditioner Refrigerant Charge is covered for the first year from the date of original retail delivery or date of first use with no mileage specified in the Hyundai Owner's Manual.\n\n**Details:**\nAccording to the Hyundai Owner's Handbook & Warranty Information (Excerpt 1, Page 22, Section 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY), the Air Conditioner Refrigerant Charge is covered for the first year from the date of original retail delivery or date of first use with no mileage specified.\n\n**Source:**\nManual name: 2022 Hyundai Owner's Handbook & Warranty Information\nVehicle: 2022 Hyundai\nPage: 22\nSection: SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+      "grounded": true,
+      "latency_ms": 117225,
+      "retrieved_contexts": [
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nAIR CONDITIONER REFRIGERANT CHARGE * R etain maintenance service records. It may be necessary for you\n\nAir conditioner refrigerant charge is covered for the first year from to show that the required maintenance has been performed, as\n\nthe date of original retail delivery or date of frst use with no mileage specifed in the Hyundai Owner’s Manual.\n\nlimitation, unless the refrigerant charge is done as part of a warrantable *\tDeliver the vehicle during regular service business hours to any\n\nrepair. authorized Hyundai Dealership to obtain warranty service.\n* C heck for trim, paint or other appearance concerns at the time the\nRADIO AND SOUND SYSTEMS new vehicle is delivered.\n\nAn equipment radio, Bluetooth, and Navigation System are covered for WHAT IS NOT COVERED\nthe frst 5 years from the date of original retail delivery or date of frst\nuse, or 60,000 miles, whichever occurs frst. * N ormal maintenance services such as: cleaning & polishing, engine\ntune-ups, after polishing, minor adjustments, lubrication, oil/fluid\nPAINT changes, flters, anti-freeze coolant replenishment, wheel alignment\nand tire rotation, unless such services are performed as part of a\nPaint repairs are covered for the frst 3 years from the date of original covered warrantable repair.\nretail delivery or date of frst use or 36,000 miles, whichever occurs frst. *\tN ormal maintenance items (#) are warranted in normal service, only\nwhen the replacement is the result of a defect in material or factory\nSome minor cosmetic imperfections that are visible at delivery are workmanship, for 12 months from the date of original retail delivery\ncovered for 1 year from the date of original retail delivery or date of or date of first use, or 12,000 miles, whichever occurs first, or up frst use, or 12,000 miles, whichever occurs f\nto the frst scheduled maintenance replacement interval (# - such\nas belts, brake pads and linings, clutch linings, flters, wiper blades OWNER’S RESPONSIBILITIES AND OBLIGATIONS\nand all bulbs, except halogen bulbs which are covered up to 3 years\n* P roper use, maintenance and care of your vehicle in accordance from the date of original retail delivery or date of frst use, or 36,000\nwith the instructions contained in this handbook and in the Hyundai miles, whichever occurs frst).\nOwner’s Manual.\n\n20",
+        "HYUNDAI SUMMARY OF WARRANTY COVERAGE\nYEARS\n1 2 3 4 5 6 7 8 9 10\nNew Vehicle 5 years/60,000 miles\n• Adjustments 1 year/12,000 miles\n• Air Conditioner Refrigerant Charge 1 year/UNLIMITED MILEAGE\n• Paint 3 years/36,000 miles\n• Radio,\nNavigation System, Bluetooth 5 years/60,000 miles\n\n• 12V Battery 3 years/36,000 miles\nHybrid, Plug-in Hybrid, and Electric Vehicle System10 years/100,000 miles\nPowertrain ① 5 years/60,000 miles 10 years/100,000 miles (ORIGINAL OWNER)\nAnti - Perforation 7 years/UNLIMITED MILEAGE\nEmissions - Federal 5 years/60,000 miles (or up to frst required scheduled maintenance, whichever occurs frst)\nEmissions - Federal Specifc Components ② 8 years/80,000 miles\nEmissions - California 5 years/60,000 miles (or up to frst required scheduled maintenance, whichever occurs frst)\nEmissions - California Specifc Components ③ 8 years/80,000 miles OR 7 years/70,000 miles\nReplacement Parts 1 year/12,000 miles\nAccessories ④ 1 year/UNLIMITED MILEAGE\n\n①\tO riginal Owner 10 Years/100,000 Miles, Subsequent Owner(s) 5 Years/60,000 Miles\n②\tSpecifc components, see \"Federal Emission Warranty Parts,\" NOTE1, page 33\n③\tSpecifc components, see \"California Emission Warranty Parts,\" NOTE1 and NOTE3, page 41\n④\tAccessory may also be covered by a separate mfr. warranty after the HMA Warranty expires.\n\n16\n\nHyundai USA ALL 22MY(Main)210201.indd 16 2021-02-01 �� 2:50:17",
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTOR\n\nHyundai Motor America (HMA) warrants your new 2022 Hyundai\nvehicle pursuant to the limited warranties described in this Owner's\nHandbook.\n\nLIMITATIONS\nAny implied warranty of merchantability or fitness for a particular\npurpose is limited to the duration of these written warranties, except\nwhere the duration of implied warranties is limited by state law, in which\ncase the state law duration limit shall apply. Some states do not allow\nlimitations on how long an implied warranty lasts, so the above limitation\nmay not apply to you.\n\nThese stated warranties give you specific legal rights. You may have\nother rights, which vary from state to state depending upon applicable\nstate law.\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING WITHOUT\nLIMITATION, LOSS OF TIME, INCONVENIENCE, LOSS OF USE OF THE\nVEHICLE, OR COMMERCIAL LOSS ARE NOT COVERED UNDER THIS\nWARRANTY.\n\nSome states do not allow the exclusion or limitation of incidental or\nconsequential damages, so the above limitation or exclusion may not\napply to you.\n\n17\n\nHyundai USA ALL 22MY(Main)210201.indd 17 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 22,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8179183006286621,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY AIR CONDITIONER REFRIGERANT CHARGE * R etain maintenance service records. It may be necessary for you Air conditioner refrigerant charge is covered for the first year from to show that the r..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 18,
+          "section": "HYUNDAI SUMMARY OF WARRANTY COVERAGE",
+          "language": "en",
+          "similarityScore": 0.7480628490447998,
+          "excerpt": "HYUNDAI SUMMARY OF WARRANTY COVERAGE YEARS 1 2 3 4 5 6 7 8 9 10 New Vehicle 5 years/60,000 miles • Adjustments 1 year/12,000 miles • Air Conditioner Refrigerant Charge 1 year/UNLIMITED MILEAGE • Paint 3 years/36,000 miles • Radio, Naviga..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 19,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7116478681564331,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTOR Hyundai Motor America (HMA) warrants your new 2022 Hyundai vehicle pursuant to the limited warranties described in this Owner's Handbook. LIMITATIONS Any implied warranty of mercha..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.8333,
+        "answer_relevancy": 0.9429,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-07",
+      "difficulty": "simple",
+      "category": "replacement_parts",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What is the warranty period for Hyundai Genuine Replacement Parts purchased from and installed by an authorized Hyundai dealership?",
+      "reference": "The Replacement Parts Limited Warranty period is 1 year from the date of installation or 12,000 miles of service, whichever occurs first, for Hyundai Genuine replacement parts supplied by HMA and purchased from and installed by an authorized Hyundai dealership.",
+      "expected_pages": [
+        48
+      ],
+      "answer": "**Answer:**\nThe warranty period for Hyundai Genuine Replacement Parts purchased from and installed by an authorized Hyundai dealership is 1 year or 12,000 miles, whichever occurs first, or the remainder of the applicable warranty that the part was previously replaced under.\n\n**Details:**\nThis warranty period applies to parts installed by an authorized Hyundai dealership. For parts purchased over-the-counter, the warranty period is also 1 year or 12,000 miles, whichever occurs first.\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information, Page: 48, Section: SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY.",
+      "grounded": true,
+      "latency_ms": 93658,
+      "retrieved_contexts": [
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nWHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD\n\nWarranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited to 1 year\nReplacement Part or Accessory supplied from Hyundai Motor America from the date of installation, or twelve thousand (12,000) miles of\nwhich is found to be defective in material or workmanship under service, whichever occurs frst, for Hyundai Genuine replacement parts\nnormal use and maintenance, except any item specifcally referred to supplied by HMA and purchased from and installed by an authorized\nin the section \"What is Not Covered.\" Hyundai dealership. Parts replaced under the terms of the New Vehicle\nLimited Warranty, Powertrain Limited Warranty, Federal Emission\nRepairs are to be performed using New Hyundai Genuine Parts or Defect Warranty, Federal Emission Performance Warranty or California\nHyundai authorized remanufactured parts. Emission Control Systems Warranty, are warranted for the remainder of\nthe applicable warranty which the part was previously replaced under.\nParts/Accessories that were sold and installed by an Authorized\nHyundai Dealership will be repaired or replaced without charge for Certain Emission Control System items require scheduled replacement\nparts/accessories and labor. If the parts/accessories were not originally as part of the scheduled maintenance of the vehicle (i.e. spark plugs).\ninstalled by an Authorized Hyundai Dealership, they will be repaired or Replacement of these items is warranted in normal service up to the\nreplaced without charge for parts/accessories, but labor charges will frst replacement interval only (Refer to the Hyundai Owner’s Manual\nnot be covered. and its scheduled maintenance section). Genuine Hyundai Parts and\nAccessories supplied by HMA and purchased from an authorized\nINCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A Hyundai dealership, but not installed by an authorized Hyundai\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME; dealership, are covered for twelve (12) months from the date of\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS purchase from the authorized Hyundai dealership.\nAND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nLOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nNOT COVERED UNDER THIS WARRANTY.\n\n46",
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nACCESSORY WARRANTY PERIOD OWNER’S RESPONSIBILITIES AND OBLIGATIONS\n\nA Hyundai Genuine accessory installed by an authorized Hyundai * P roper use, maintenance, and care of the vehicle (part) in\ndealership on a new vehicle at the time of, prior to, or after the accordance with the instructions contained in the Hyundai Owner’s\nvehicle’s date of delivery to the original retail purchaser, or the date Manual.\nthe vehicle is frst put into service, is covered under the New Vehicle * R etention of maintenance service records. It may be necessary\nLimited Warranty and is limited to 1 years from the date of original for the customer to demonstrate and prove that the required\nretail delivery or date of frst use, or unlimited miles, whichever occurs maintenance has been performed, as specified in the Hyundai\nfrst. Owner’s Manual.\n* R etention of the customer’s copy of the original repair order or\nA Hyundai Genuine accessory purchased over-the-counter is original part counter sales receipts. The repair order or sales slip\nwarranted for 1 year/unlimited mileage. receipt will state the date of the parts sale. For parts originally\ninstalled by an authorized Hyundai dealership, the repair order\nAn air conditioning system installed by an authorized Hyundai must also state the mileage of the vehicle at the time of original\ndealership is covered for 1 year or twelve thousand (12,000) miles, replacement.\nwhichever occurs first, or the remainder of the New Vehicle Limited * D elivery of the part or accessory and supporting documentation\nWarranty, whichever is greater, from the date of installation. An AM/ indicating the date and, if applicable, mileage at time of purchase and\nFM radio, air conditioning system, Bluetooth or navigational system installation during regular parts and/or service hours to any authorized\npurchased over the counter is warranted for 1 year/unlimited mileage. Hyundai dealership to obtain warranty service.\nAM/FM radio, navigational system, and Bluetooth are covered for 1\nyear/unlimited mileage if purchased and installed after the vehicle has\nbeen retailed or placed into service.\n\n47\n\nHyundai USA ALL 22MY(Main)210201.indd 47 2021-02-01 �� 2:50:19S\nE\nC\nT\nIO\nN\n1\n2",
+        "a different type or design than the original\npart, so long as the vehicle functions properly with the replacement part.\nMoreover, Hyundai and its authorized Hyundai Dealerships are entitled to\na reasonable time and a reasonable number of attempts within which to\ndiagnose and repair any defect covered by these warranties.\n\n14\n\nHyundai USA ALL 22MY(Main)210201.indd 14 2021-02-01 �� 2:50:17 SECTION 4"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 48,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8724378347396851,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY WHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD Warranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 49,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8484466075897217,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY ACCESSORY WARRANTY PERIOD OWNER’S RESPONSIBILITIES AND OBLIGATIONS A Hyundai Genuine accessory installed by an authorized Hyundai * P roper use, maintenance, and care of the v..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 16,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.8390847444534302,
+          "excerpt": "a different type or design than the original part, so long as the vehicle functions properly with the replacement part. Moreover, Hyundai and its authorized Hyundai Dealerships are entitled to a reasonable time and a reasonable number of..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.6,
+        "answer_relevancy": 1.0,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-08",
+      "difficulty": "complex",
+      "category": "powertrain_warranty",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What is the duration and mileage coverage of the Hyundai Powertrain Limited Warranty, when does it begin, and who is eligible for it?",
+      "reference": "For original owners only, the Hyundai Powertrain Limited Warranty begins upon expiration of the 5 years / 60,000 miles New Vehicle Limited Warranty and continues to cover eligible engine and transmission/transaxle powertrain components up to 10 years or 100,000 miles from the date of original retail delivery or date of first use, whichever occurs first. Subsequent owners receive 5 years / 60,000 miles coverage.",
+      "expected_pages": [
+        18,
+        27,
+        28
+      ],
+      "answer": "**Answer:**\nThe Hyundai Powertrain Limited Warranty covers the engine and transmission for 10 years or 100,000 miles, whichever occurs first. The warranty begins on the original date of delivery or the date of first use, whichever is earlier.\n\n**Details:**\nThe Hyundai Powertrain Limited Warranty is a part of the Hyundai New Vehicle Limited Warranty. It covers the engine and transmission components, including cylinder block/head and all internal parts, manifolds, timing gears, timing chain, timing cover, gaskets and seals, oil pump, water pump, fly-wheel, oil pan assembly, rocker cover and engine mounts, and turbocharger.\n\n**Source:**\nHyundai USA ALL 22MY(Main)210201.indd 25 2021-02-01 �� 2:50:18S, Section 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER), Page 27.",
+      "grounded": true,
+      "latency_ms": 128366,
+      "retrieved_contexts": [
+        "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)\n\nWHAT IS COVERED WARRANTY PERIOD\n\nRepair or replacement of powertrain components listed below, For original owners only, this Powertrain Limited Warranty will begin\noriginally manufactured or installed by Hyundai Motor Company, upon expiration of the 5 years/60,000 miles New Vehicle Limited\nHyundai Motor Group, Hyundai Motor Manufacturing Alabama Warranty, and will continue to cover the Engine and Transmission/\n(HMMA), Kia Motors Manufacturing Georgia (KMMG) or Kia Transaxle powertrain components listed on the following page up to\nManufacturing Mexico (KMM) that are found to be defective in material 10 years from the date of original delivery or the date of frst use, or\nor factory workmanship under normal use and maintenance, except 100,000 miles, whichever occurs frst. The Powertrain Limited Warranty\nany item specifcally referred to in the section \"What is Not Covered.\" is not transferable to any subsequent owner. For subsequent owners,\nTowing expense to the nearest Hyundai dealership or authorized powertrain components are covered under the New Vehicle Limited\nservice location is covered when the vehicle is inoperable due to Warranty for 5 years/60,000 miles, whichever occurs frst.\na warrantable defect within 5 years from the date of original retail\ndelivery or date of first use, or 60,000 miles, whichever occurs first. The Powertrain Limited Warranty excludes coverage for vehicles\n\"Owner’s Responsibilities\" and \"Obtaining Warranty Service\" are the placed in commercial use (e.g. taxi, route delivery, rental, etc.).\nsame as specifed under the Hyundai New Vehicle Limited Warranty.\nRepairs will be made using new Hyundai Genuine Parts or Hyundai ENGINE\nauthorized remanufactured parts. Cylinder block/head and all internal parts, manifolds, timing gears,\ntiming chain, timing cover, gaskets and seals, oil pump, water pump,\nfly-wheel, oil pan assembly, rocker cover and engine mounts, and\nturbocharger.\n\n25\n\nHyundai USA ALL 22MY(Main)210201.indd 25 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n7",
+        "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)\n\nTRANSMISSION/TRANSAXLE If the vehicle was frst placed in service as a Hyundai Motor America\n(HMA) Manager Demonstrator Vehicle, or Hyundai Service Loan Car,\nCase and all internal parts, axle shafts (front/rear), constant velocity the original (first) retail purchaser of the vehicle is considered the\njoints, front/rear hub bearings, propeller shafts, seals and gaskets, original owner, and the 10 years/ 100,000 miles Powertrain Limited\ntorque converter and converter housing and clutch cover and housing, Warranty remains in effect, though the date of first use is the date\ntransfer case, and rear differential for Hyundai vehicles. the vehicle was placed in service as an HMA Manager Demonstrator\nVehicle or a Hyundai Service Loan Car. This warranty is not transferable\nWHAT IS NOT COVERED to any subsequent owner. Subsequent owners have powertrain\nItems not covered by this warranty and any exclusion or limitations components covered under the 5 years/60,000 miles Hyundai New\nrelating to this warranty are the same as those set forth in the \"What Vehicle Limited Warranty. The 10 years/100,000 miles Powertrain\nis Not Covered\" section of the Hyundai New Vehicle Limited Warranty Limited Warranty also excludes coverage for vehicles placed in\nalready described in this handbook. commercial use (e.g. taxi, route delivery, rental, etc.).\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME;\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS\nAND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nLOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nNOT COVERED UNDER THIS WARRANTY.\n\nORIGINAL OWNER\n\nOriginal Owner is defned as the frst retail purchaser of the vehicle who\ntook delivery of the vehicle on its date of frst use. If the vehicle was\nfrst placed in service as a lease vehicle, and the lessee purchases the\nvehicle at the end of the lease, the 10 years/100,000 miles Powertrain\nLimited Warranty remains in effect.\n\n26\n\nHyundai USA ALL 22MY(Main)210201.indd 26 2021-02-01 �� 2:50:18 SECTION 7",
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTOR\n\nHyundai Motor America (HMA) warrants your new 2022 Hyundai\nvehicle pursuant to the limited warranties described in this Owner's\nHandbook.\n\nLIMITATIONS\nAny implied warranty of merchantability or fitness for a particular\npurpose is limited to the duration of these written warranties, except\nwhere the duration of implied warranties is limited by state law, in which\ncase the state law duration limit shall apply. Some states do not allow\nlimitations on how long an implied warranty lasts, so the above limitation\nmay not apply to you.\n\nThese stated warranties give you specific legal rights. You may have\nother rights, which vary from state to state depending upon applicable\nstate law.\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING WITHOUT\nLIMITATION, LOSS OF TIME, INCONVENIENCE, LOSS OF USE OF THE\nVEHICLE, OR COMMERCIAL LOSS ARE NOT COVERED UNDER THIS\nWARRANTY.\n\nSome states do not allow the exclusion or limitation of incidental or\nconsequential damages, so the above limitation or exclusion may not\napply to you.\n\n17\n\nHyundai USA ALL 22MY(Main)210201.indd 17 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 27,
+          "section": "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)",
+          "language": "en",
+          "similarityScore": 0.8492878675460815,
+          "excerpt": "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER) WHAT IS COVERED WARRANTY PERIOD Repair or replacement of powertrain components listed below, For original owners only, this Powertrain Limited Warranty will begin originally ..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 28,
+          "section": "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER)",
+          "language": "en",
+          "similarityScore": 0.8139610886573792,
+          "excerpt": "SECTION 7 HYUNDAI POWERTRAIN LIMITED WARRANTY (ORIGINAL OWNER) TRANSMISSION/TRANSAXLE If the vehicle was frst placed in service as a Hyundai Motor America (HMA) Manager Demonstrator Vehicle, or Hyundai Service Loan Car, Case and all inte..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 19,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8109978437423706,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTOR Hyundai Motor America (HMA) warrants your new 2022 Hyundai vehicle pursuant to the limited warranties described in this Owner's Handbook. LIMITATIONS Any implied warranty of mercha..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.5,
+        "answer_relevancy": 0.9188,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-09",
+      "difficulty": "complex",
+      "category": "anti_perforation",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What does the Hyundai Anti-Perforation Limited Warranty cover, for how long, and what items or causes of corrosion are excluded?",
+      "reference": "The Hyundai Anti-Perforation Limited Warranty lasts 7 years with unlimited mileage and covers body sheet metal that develops a perforation (rust hole through the body panel) from corrosion due to defects in material or factory workmanship under normal use. Exclusions include exhaust system components, corrosion of parts other than body panels, previously repaired or refinished panels, stone chipping, accident or fire, airborne or chemical fallout, acid rain, hail, lack of proper maintenance, misuse, and painting the entire vehicle for paint matching.",
+      "expected_pages": [
+        18,
+        29,
+        30
+      ],
+      "answer": "**Answer:**\nThe Hyundai Anti-Perforation Limited Warranty covers the vehicle body sheet metal found to have developed a perforation (rust hole) under normal use due to defects in material or factory workmanship. The warranty period is 7 years/unlimited mileage from the date of original retail delivery or first use.\n\n**Details:**\nThe warranty covers the vehicle body sheet metal found to have developed a perforation (rust hole) due to defects in material or factory workmanship. It does not cover corrosion due to defects in material or factory workmanship, but it does cover corrosion caused by lack of proper maintenance, misuse, or abuse.\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 29 | Section: SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY",
+      "grounded": true,
+      "latency_ms": 76846,
+      "retrieved_contexts": [
+        "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY\n\nWHAT IS COVERED WHAT IS NOT COVERED\n\nAny Hyundai vehicle body sheet metal found, under normal use, to * E xhaust system components.\nhave developed a perforation (rust hole through the body panel) from *\tC orrosion of any part of the vehicle other than body panels.\ncorrosion due to defects in material or factory workmanship. * C orrosion of body panels that have been previously repaired or\nrefnished from the original factory fnish after the date of retail sale,\nexcept for body panels repaired under this Anti-Perforation Limited WARRANTY PERIOD\nWarranty.\n7 years/unlimited mileage from the date of original retail delivery or * I NCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH\ndate of frst use. A VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF\nTIME; INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE\nOWNER’S RESPONSIBILITIES AND OBLIGATIONS CALLS AND LODGING; LOSS OF PERSONAL OR COMMERCIAL\nPROPERTY; LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE\nYour responsibilities are the same as those described in the Hyundai VEHICLE, ARE NOT COVERED UNDER THIS WARRANTY.\nNew Vehicle Limited Warranty with the exception of one additional * C orrosion of any body panel replaced after the date of retail\nrequirement: sale, except panels replaced under this Anti-Perforation Limited\n* R etain any body repair records. It may be necessary for you to show Warranty.\nthat the required anti-corrosion material has been applied to any * C orrosion other than perforation. Cosmetic or surface corrosion\npreviously replaced or repaired body components. due to defects in material or factory workmanship is covered under\nPaint Coverage for 36 months or 36,000 miles, whichever occurs\nfrst.\n* C orrosion of the exterior surface of the underbody panels such as\nfoor pan.\n\n27\n\nHyundai USA ALL 22MY(Main)210201.indd 27 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n8",
+        "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY\n\n* C orrosion resulting from: misuse, accident or fre, stone chipping,\nairborne \"fallout\", industrial and/or chemical fallout, acid rain, tree\nsap, hail, wind storm, food, or other Acts of God.\n* C orrosion caused by lack of proper maintenance, misuse, or abuse.\n* M atching of paint. Painting of the entire vehicle for matching of\npaint is not covered. Painting of the replaced or repaired panel to\nmatch the vehicle’s original finish is to be decided by HMA on a\ncase by case basis.\n* T he duration of any implied warranties, including those of\nMERCHANTABILITY and FITNESS FOR A PARTICULAR PURPOSE,\nregarding perforation defects are limited to the duration of this\nlimited warranty.\n\nSome states do not allow limitations on how long an implied warranty\nlasts, or the exclusion or limitation of incidental or consequential\ndamages, so the limitations or exclusions set forth regarding this\nlimited warranty may not apply to you.\n\n28\n\nHyundai USA ALL 22MY(Main)210201.indd 28 2021-02-01 �� 2:50:18 SECTION 8",
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTOR\n\nHyundai Motor America (HMA) warrants your new 2022 Hyundai\nvehicle pursuant to the limited warranties described in this Owner's\nHandbook.\n\nLIMITATIONS\nAny implied warranty of merchantability or fitness for a particular\npurpose is limited to the duration of these written warranties, except\nwhere the duration of implied warranties is limited by state law, in which\ncase the state law duration limit shall apply. Some states do not allow\nlimitations on how long an implied warranty lasts, so the above limitation\nmay not apply to you.\n\nThese stated warranties give you specific legal rights. You may have\nother rights, which vary from state to state depending upon applicable\nstate law.\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING WITHOUT\nLIMITATION, LOSS OF TIME, INCONVENIENCE, LOSS OF USE OF THE\nVEHICLE, OR COMMERCIAL LOSS ARE NOT COVERED UNDER THIS\nWARRANTY.\n\nSome states do not allow the exclusion or limitation of incidental or\nconsequential damages, so the above limitation or exclusion may not\napply to you.\n\n17\n\nHyundai USA ALL 22MY(Main)210201.indd 17 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 29,
+          "section": "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8923038244247437,
+          "excerpt": "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY WHAT IS COVERED WHAT IS NOT COVERED Any Hyundai vehicle body sheet metal found, under normal use, to * E xhaust system components. have developed a perforation (rust hole through the bo..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 30,
+          "section": "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8722381591796875,
+          "excerpt": "SECTION 8 HYUNDAI ANTI-PERFORATION LIMITED WARRANTY * C orrosion resulting from: misuse, accident or fre, stone chipping, airborne \"fallout\", industrial and/or chemical fallout, acid rain, tree sap, hail, wind storm, food, or other Acts ..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 19,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.801402747631073,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTOR Hyundai Motor America (HMA) warrants your new 2022 Hyundai vehicle pursuant to the limited warranties described in this Owner's Handbook. LIMITATIONS Any implied warranty of mercha..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.6,
+        "answer_relevancy": 0.93,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-10",
+      "difficulty": "complex",
+      "category": "hybrid_ev_battery",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "How long is the Hyundai Hybrid, Plug-in Hybrid, and Electric Vehicle System (EV Battery) warranty, and what exclusions apply to EV Battery damage?",
+      "reference": "The Hybrid, Plug-in Hybrid, and Electric Vehicle System (including the Lithium-Ion Polymer EV Battery) warranty is 10 years or 100,000 miles. Damage resulting from collisions or accidents, servicing or opening the battery by non-authorized personnel, ignoring active vehicle warnings, or physically damaging the battery is excluded.",
+      "expected_pages": [
+        18,
+        25,
+        26
+      ],
+      "answer": "**Answer:**\nThe Hyundai Hybrid, Plug-in Hybrid, and Electric Vehicle System (EV Battery) warranty covers the EV Battery for 10 years from the date of original retail delivery or date of first use, or 100,000 miles, whichever occurs first.\n\n**Details:**\nThe warranty period for the EV Battery is limited to 10 years from the date of original retail delivery or date of first use, or 100,000 miles, whichever occurs first. This warranty covers any warrantable repairs that occur during the warranty coverage period.\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information, Page: 25, Section: SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY.\n\n**Exclusions:**\nThe following exclusions apply to EV Battery damage:\n\n* Physical damage to the battery, or intentional actions (including intentionally abusing or destroying the battery)\n* Exposure to direct flame\n* Flooding of the battery\n\nThese exclusions are specified under the Hyundai New Vehicle Limited Warranty and are the same as those set forth in the \"What is Not Covered\" section of the Hyundai New Vehicle Limited Warranty.",
+      "grounded": true,
+      "latency_ms": 124855,
+      "retrieved_contexts": [
+        "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY\n\nThe battery like all lithium-ion batteries will experience gradual WHAT IS NOT COVERED\nenergy or power loss with time and use. Loss of Battery capacity or Items not covered by this warranty and any exclusion or limitations\npower over time or due to or resulting from Battery usage is covered relating to this warranty are the same as those set forth in the \"What\nnot to degrade more than 70% of the original battery capacity under is Not Covered“ section of the Hyundai New Vehicle Limited Warranty\nthis Battery Limited Warranty. See your owner documentation for already described in this handbook.\nimportant information on how to maximize the life and capacity of the\nBattery. The High Voltage Battery will experience gradual energy or power loss\nwith time and use. Loss of battery energy or power over time or due to\nNote: For California Emissions Vehicles certifed as a transitional zero- or resulting from battery usage, is NOT covered under this Hybrid, Plugemission vehicles, (TZEV), the Plug-in Hybrid Battery is covered for in Hybrid, and Electric Vehicle System Warranty. And Damage to the\n10 years from the date of original retail delivery or date of frst use, or Battery resulting from the following activities is also not covered under\n150,000 miles, whichever occurs frst. this Hybrid, Plug-in Hybrid, and Electric Vehicle System Warranty:\no P hysically damaging the battery, or intentionally attempting, either\nHYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM by physical means, programming, or other methods, to extend\n(other than as specified in the Owner’s Manual provided with the\nHigh Voltage Battery, along with the following Hybrid, Plug-in Hybrid, Vehicle at the time of frst retail purchase) or reduce the life of the\nand Electric Vehicle -Specific components that are directly attached battery;\nto or integral to operation of the High Voltage Battery; Battery o E xposing the battery to direct fame (\"such as a result of any body\nManagement System; Blower Assembly; Electronic Air Compressor; repairs\".)\nPower Relay Assembly; Hybrid Starter & Generator; Traction Motor\nincluding housing case; Hybrid Power Control Unit; OBC; Electric\nPower Control unit. INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME;",
+        "are the same as specified under the Hyundai New Vehicle your vehicle or ignoring active vehicle warnings), a collision\n\nLimited Warranty. Repairs will be made using new Hyundai Genuine or accident or the servicing or opening of the Battery by nonParts or Hyundai authorized remanufactured parts. authorized personnel, is not covered under this Battery Limited\nWarranty.\nWARRANTY PERIOD\nDamage to the Battery resulting from the following activities is also not\nThe Warranty period for the following HYBRID, PLUG-IN HYBRID, AND covered under this EV Battery Limited Warranty:\nELECTRIC VEHICLE SYSTEM components is limited to 10 years from o\tP hysically damaging the Battery, or intentionally attempting either\nthe date of original retail delivery or date of frst use, or 100,000 miles, by physical means, programming, or other methods, to extend\nwhichever occurs frst. (other than as specifed in your owner documentation) or reduce\nthe life of the Battery.\no E xposing the Battery to direct fame.\no F looding of the Battery\n\n23\n\nHyundai USA ALL 22MY(Main)210201.indd 23 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n6",
+        "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY\n\nWHAT IS COVERED * T he Lithium-Ion Polymer Battery (\"EV Battery\") warranty covers any\n\nRepair or replacement of HYBRID, PLUG-IN HYBRID, AND ELECTRIC warrantable repairs that occur during the warranty coverage period.\n\nVEHICLE SYSTEM components listed below, originally manufactured or If your battery requires warranty service and if possible the EV\n\ninstalled by Hyundai Motor Company, Hyundai Motor Group, Hyundai battery components will be repaired or replaced and the original\n\nMotor Manufacturing Alabama (HMMA), Kia Motors Manufacturing EV Battery will be returned to the vehicle.\n\nGeorgia (KMMG) or Kia Manufacturing Mexico (KMM) that are found If necessary, the EV Battery will be replaced with either a new or\n\nto be defective in material or factory workmanship under normal refurbished Lithium-Ion Polymer Battery.\n\nuse and maintenance, except any item specifically referred to in the Any repair or replacement made under this Lithium-Ion Polymer\n\nsection \"What is Not Covered.\" Towing expense to the nearest Hyundai Battery Capacity Coverage will maintain at least equal energy\n\nDealership or authorized service location is covered when the vehicle is capacity to the original Battery before the failure occurred but no\n\ninoperable due to a warrantable defect within 10 years from the date of less than 70% of the original battery capacity.\n\noriginal retail delivery or date of frst use, or 100,000 miles, whichever Despite the breadth of this warranty, damage resulting from\n\noccurs first. \"Owner’s Responsibilities\" and \"Obtaining Warranty intentional actions (including intentionally abusing or destroying\n\nService\" are the same as specified under the Hyundai New Vehicle your vehicle or ignoring active vehicle warnings), a collision"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 26,
+          "section": "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY",
+          "language": "en",
+          "similarityScore": 0.880134105682373,
+          "excerpt": "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY The battery like all lithium-ion batteries will experience gradual WHAT IS NOT COVERED energy or power loss with time and use. Loss of Battery capacity or Ite..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 25,
+          "section": "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8681768178939819,
+          "excerpt": "are the same as specified under the Hyundai New Vehicle your vehicle or ignoring active vehicle warnings), a collision Limited Warranty. Repairs will be made using new Hyundai Genuine or accident or the servicing or opening of the Batter..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.8692,
+        "context_precision": 0.5833,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-11",
+      "difficulty": "complex",
+      "category": "wear_items_exclusions",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "Which normal wear-and-tear items are excluded from the Hyundai New Vehicle Limited Warranty, and what exception applies to halogen bulbs?",
+      "reference": "Normal deterioration or wear items excluded from the New Vehicle Limited Warranty include spark plugs, worn brake pads/linings/discs, worn clutch linings, filters, worn wiper blades, bulbs and fuses, and tires. As an exception, halogen bulbs are covered up to 3 years from the date of original retail delivery or date of first use.",
+      "expected_pages": [
+        23
+      ],
+      "answer": "**Answer:**\nThe normal wear-and-tear items excluded from the Hyundai New Vehicle Limited Warranty are:\n\n* Spark plugs designed or not approved by HMA\n* Worn brake pads/linings/discs\n* Worn clutch linings\n* Slight irregularities not recognized as affecting quality or performance\n* Filters function of the vehicle or parts, such as slight noise or vibration\n* Worn wiper blades\n* Items considered characteristic of the vehicle\n\n**Details:**\nThese items are excluded from the warranty because they are considered normal wear and tear, and are not covered under the warranty.\n\n**Source:**\nExcerpt 1 | Manual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 23 | Section: SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+      "grounded": true,
+      "latency_ms": 121568,
+      "retrieved_contexts": [
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\n* Normal deterioration or wear of any part, including - P arts or accessories used in applications for which they were not\n- Spark plugs designed or not approved by HMA.\n- W orn brake pads/linings/discs - Water contamination\n- W orn clutch linings - S light irregularities not recognized as affecting quality or\n- Filters function of the vehicle or parts, such as slight noise or vibration,\n- W orn wiper blades or items considered characteristic of the vehicle.\n- B ulbs and fuses (except halogen bulbs which are covered up - T ires (See separate tire manufacturer’s warranty).\nto 3 years from the date of original retail delivery or date of frst - A irborne \"fallout\", industrial fall-out, acid rain, salt, tree sap,\nuse, or 36,000 miles, whichever occurs frst) hail and wind storms, or other Acts of God or environmental\n- O ther wear and consumable items conditions.\n* A ny vehicle where the odometer mileage has been altered. - P aint scratches, dents, or similar paint or body damage.\n* A ny vehicle that has ever been declared a total loss, scrapped, or - A ction of road elements (sand, gravel, dust or road debris) which\nissued a \"salvage\" or similar title or certifcate under any applicable result in stone chipping of paint and glass.\nlaw. This includes but is not limited to vehicles which are currently - R odents or any other damage not resulting from defects in\nor were previously titled as \"scrap,\" \"rebuilt,\" or \"dismantled\". materials or workmanship.\n* D amage or failure resulting directly or indirectly from any of the * INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH\nfollowing: A VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF\n- N egligence of proper maintenance as required in the Hyundai TIME; INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE\nOwner’s Manual, including but not limited to use of any fuids or CALLS AND LODGING; LOSS OF PERSONAL OR COMMERCIAL\nfuels other than those specifed in the Owner’s Manual. PROPERTY; LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE\n- M isuse, abuse, accident, theft, water/fooding or fre. VEHICLE, ARE NOT COVERED UNDER THIS WARRANTY.\n- U se of improper or insuffcient fuel, fuids or lubricants.\n- U se of parts other than Hyundai Genuine Parts, or parts of nonequivalent quality and design.\n- A ny device and/or accessories not supplied by Hyundai.",
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTOR\n\nHyundai Motor America (HMA) warrants your new 2022 Hyundai\nvehicle pursuant to the limited warranties described in this Owner's\nHandbook.\n\nLIMITATIONS\nAny implied warranty of merchantability or fitness for a particular\npurpose is limited to the duration of these written warranties, except\nwhere the duration of implied warranties is limited by state law, in which\ncase the state law duration limit shall apply. Some states do not allow\nlimitations on how long an implied warranty lasts, so the above limitation\nmay not apply to you.\n\nThese stated warranties give you specific legal rights. You may have\nother rights, which vary from state to state depending upon applicable\nstate law.\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING WITHOUT\nLIMITATION, LOSS OF TIME, INCONVENIENCE, LOSS OF USE OF THE\nVEHICLE, OR COMMERCIAL LOSS ARE NOT COVERED UNDER THIS\nWARRANTY.\n\nSome states do not allow the exclusion or limitation of incidental or\nconsequential damages, so the above limitation or exclusion may not\napply to you.\n\n17\n\nHyundai USA ALL 22MY(Main)210201.indd 17 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5",
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nWHAT IS NOT COVERED * T he duration of any implied warranties, including those of\n\n* N ormal maintenance services of parts or accessories such as: MERCHANTABILTY and FITNESS FOR A PARTICULAR PURPOSE, are\n\ncleaning, adjustment or replacement (i.e. spark plugs that are oil limited to the duration of this limited warranty.\n\nfouled, lead fouled, or which fail due to the use of low grade or\ncontaminated fuel). Some states do not allow limitations on how long an implied warranty\n\n* P arts or accessories that fail due to abuse, misuse, neglect, lasts, or the exclusion or limitations of incidental or consequential\n\nalteration or accident, or which have been improperly lubricated or damages, so the limitation or exclusions set forth regarding this limited\n\nrepaired. warranty may not apply to the owner.\n\n* P arts or accessories used in applications for which they were not\ndesigned or not approved by HMA. NOTE:\n\n* F ailures due to normal wear. Vehicles which contain non-Hyundai Genuine parts, or which\n\n* F ailures caused by non-Hyundai parts. have been misused, or improperly maintained, will not have the\n\n* A ny vehicle on which the odometer reading has been altered so that coverage under the Replacement Parts and Accessories Limited\n\nmileage cannot be accurately determined. Warranty denied, unless the non-Hyundai Genuine part, the misuse,\n\n* A ny part previously replaced under the terms of the New Vehicle Limited or the improper maintenance directly caused or contributed to the\n\nWarranty, Powertrain Limited Warranty, Federal Emission Defect subsequent problem.\n\nWarranty, Federal Emission Performance Warranty or California Emission\nControl Systems Warranty. OBTAINING WARRANTY SERVICE\n\n* I NCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH Warranty Service will be provided by any authorized Hyundai\nA VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF dealership.\nTIME; INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE\nCALLS AND LODGING; LOSS OF PERSONAL OR COMMERCIAL\nPROPERTY; LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE\nVEHICLE, ARE NOT COVERED UNDER THIS WARRANTY.\n\n48\n\nHyundai USA ALL 22MY(Main)210201.indd 48 2021-02-01 �� 2:50:19 SECTION 12"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 23,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8358282446861267,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY * Normal deterioration or wear of any part, including - P arts or accessories used in applications for which they were not - Spark plugs designed or not approved by HMA. - W orn brake pads/l..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 19,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7982665300369263,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTOR Hyundai Motor America (HMA) warrants your new 2022 Hyundai vehicle pursuant to the limited warranties described in this Owner's Handbook. LIMITATIONS Any implied warranty of mercha..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 50,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.786980390548706,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY WHAT IS NOT COVERED * T he duration of any implied warranties, including those of * N ormal maintenance services of parts or accessories such as: MERCHANTABILTY and FITNESS FO..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 1.0,
+        "answer_relevancy": 0.9282,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-12",
+      "difficulty": "complex",
+      "category": "federal_emissions",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What are the coverage tiers of the Federal Emission Warranty provided by Hyundai, and how do they compare to the federal government's minimum requirement?",
+      "reference": "While the federal government requires a minimum emission warranty of 2 years or 24,000 miles, Hyundai provides greater coverage of 5 years or 60,000 miles for emission-related components, and 8 years or 80,000 miles (whichever occurs first) for specific major emission control components designated as 8/80.",
+      "expected_pages": [
+        18,
+        32,
+        34,
+        35
+      ],
+      "answer": "**Answer:**\nThe Federal Emission Warranty provided by Hyundai has three coverage tiers: 5 years/60,000 miles, 8 years/80,000 miles, and 10 years/150,000 miles for certain \"high cost\" emission-related parts.\n\n**Details:**\nThe 5 years/60,000 miles coverage tier applies to all emission-related components, while the 8 years/80,000 miles coverage tier applies to catalytic converters. The 10 years/150,000 miles coverage tier applies to the onboard emissions diagnostic device (including the electronic engine control module).\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information, Page: 32, Section: SECTION 9 FEDERAL EMISSION DEFECT WARRANTY",
+      "grounded": true,
+      "latency_ms": 92778,
+      "retrieved_contexts": [
+        "SECTION 9 FEDERAL EMISSION DEFECT WARRANTY\n\nWHAT IS COVERED\n\nThe primary components covered are listed on the following \"5\nYears/60,000 Miles Federal Emission Warranty Parts List\" and \"8\nYears/80,000 Miles Federal Emission Warranty Parts List.\"\n\nSome items require scheduled replacement as part of the scheduled\nmaintenance of the vehicles. Replacement of these items is warranted\nin normal service up to the first replacement interval or up to the\nlimits of the applicable emission warranty coverage period, whichever\noccurs frst (Refer to the Hyundai Owner's Manual and its Scheduled\nMaintenance Section).\n\n30\n\nHyundai USA ALL 22MY(Main)210201.indd 30 2021-02-01 �� 2:50:18 SECTION 9",
+        "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY\n\nWARRANTY JURISDICTION SPECIAL NOTE : According to Federal Regulations, your vehicle may\n\nThis warranty applies exclusively to vehicles manufactured to California also be eligible for additional warranty coverage under the Federal\n\nspecifications which are distributed by Hyundai Motor America and Emission Warranty. California requires minimum emission warranty\n\nmust be sold, registered and operated in the states of California, coverage of the first 3 years or 50,000 miles of vehicle use, with\nConnecticut, Delaware, Maine, Maryland, Massachusetts, New coverage for the frst 7 years or 70,000 miles for certain \"high cost\"\nJersey, New York, Oregon, Pennsylvania, Rhode Island, Vermont or emission related parts, determined by a California government\nWashington. specifed formula.\n\nIts coverage exists in addition to that of the Federal Emission Defect Hyundai provides greater warranty coverage of 5 years or 60,000\nWarranty and the Federal Emission Performance Warranty. miles for all emission related components and 8 years or 80,000\nmiles coverage for catalytic converters, the electronic engine control\nNOTE1: The 15 years or 150,000 miles extended warranty applies to module (includes the onboard emissions diagnostic device).\nparts covered under the Performance and Defect Warranty, excluding\nthe Plug-in Hybrid Battery, as listed in this Owner's Handbook to SULEV WARRANTY PARTS LIST\nand TZEV-certifed only vehicles sold, registered and operated in the The 5 years/60,000 miles California Emission Control System Defect\nlisted states, under the Warranty Jurisdiction. Warranty covers any part that can affect emissions. Some of these\nconsist of the following parts:\nNOTE2: Warranty coverage for the Plug-in Hybrid Battery is 10 years\nor 150,000 miles and not 15 years or 150,000 miles, whichever occurs\nfrst.\n\n40\n\nHyundai USA ALL 22MY(Main)210201.indd 40 2021-02-01 �� 2:50:19 SECTION 11",
+        "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY\n\nWARRANTY JURISDICTION 2. T he vehicle fails to conform during the warranty period to the\n\nThis warranty applies to vehicles manufactured to either Federal applicable emission standards as determined by an emissions test\napproved by the Environmental Protection Agency (EPA).specifications or California specifications which are distributed by\n3. S uch failure to conform results, or will result, in the owner of the Hyundai Motor America and registered and normally operat\nvehicle having to bear a penalty or other sanctions, such as denial 50 United States and Washington, D.C., the commonwealth of Pue\nof the right to operate or use the vehicle or a fne under local, state Rico, the Virgin Islands, Guam, and American Samoa, and\nor federal law.commonwealth of the Northern Mariana Islands.\n\nIf all of the above conditions are met, HMA warrants that any INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A\nauthorized Hyundai Dealership will replace, repair or adjust to VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME;\nHyundai’s specifications, at \"NO CHARGE\", any of the components INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS\nlisted on the following Federal Emission Warranty Parts chart, which AND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nmay be necessary to cause your vehicle to conform to the applicable LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nfederal emission standards.NOT COVERED UNDER THIS WARRANTY.\n\nWHAT IS COVERED\nSome states and local jurisdictions have established periodic vehicle\ninspection and maintenance (I/M) programs to encourage proper\nmaintenance of your vehicle. If an I/M program in your area has U.S.\nEnvironmental Protection Agency (EPA) approval, you may be eligible for\nHMA’s performance warranty coverage under the following conditions:\n\n1. T he vehicle has been maintained and operated in accordance with\nthe scheduled maintenance instructions described in the Hyundai\nOwner’s Manual provided with your vehicle.\n\n31\n\nHyundai USA ALL 22MY(Main)210201.indd 31 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n1\n0"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 32,
+          "section": "SECTION 9 FEDERAL EMISSION DEFECT WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8240170478820801,
+          "excerpt": "SECTION 9 FEDERAL EMISSION DEFECT WARRANTY WHAT IS COVERED The primary components covered are listed on the following \"5 Years/60,000 Miles Federal Emission Warranty Parts List\" and \"8 Years/80,000 Miles Federal Emission Warranty Parts L..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 42,
+          "section": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8165732622146606,
+          "excerpt": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY WARRANTY JURISDICTION SPECIAL NOTE : According to Federal Regulations, your vehicle may This warranty applies exclusively to vehicles manufactured to California also be eligible for..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 33,
+          "section": "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8146839141845703,
+          "excerpt": "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY WARRANTY JURISDICTION 2. T he vehicle fails to conform during the warranty period to the This warranty applies to vehicles manufactured to either Federal applicable emission standards as d..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.4545,
+        "answer_relevancy": 0.9629,
+        "context_precision": 0.0,
+        "context_recall": 0.0
+      }
+    },
+    {
+      "id": "RAGAS-13",
+      "difficulty": "complex",
+      "category": "california_smog_emergency",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "Under the California Emission Control Systems Warranty, what happens if a 2022 Hyundai fails a Smog Check within 5 years or 60,000 miles, and when does a parts shortage qualify as an emergency repair?",
+      "reference": "If a California-certified 2022 Hyundai fails a Smog Check inspection within 5 years or 60,000 miles, Hyundai Motor America will perform all necessary diagnosis, repairs, and adjustments at no charge so the vehicle passes the inspection. A lack of availability of warranted parts within 30 days constitutes an emergency repair situation, allowing repairs to be performed at any available service facility or by the owner.",
+      "expected_pages": [
+        40,
+        46
+      ],
+      "answer": "**Answer:**\nIf your 2022 Hyundai vehicle fails a Smog Check test within 5 years or 60,000 miles, you may choose to have your vehicle repaired at an authorized Hyundai dealership or another service facility. However, if the authorized Hyundai dealership determines that the smog check failure was directly caused by abuse, neglect, or improper maintenance, then you will be responsible for all diagnostic and repair costs related to detecting and repairing your Hyundai vehicle so it will pass the Smog Check test.\n\n**Details:**\nA parts shortage does not qualify as an emergency repair. According to the California Emission Control Systems Warranty, an emergency repair is only considered if the delay is caused by factors beyond the control of HMA or an authorized Hyundai dealership.\n\n**Source:**\nSection 11, California Emission Control Systems Warranty, Page 44, Section: SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY.",
+      "grounded": true,
+      "latency_ms": 118427,
+      "retrieved_contexts": [
+        "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY\n\nWhen failing a Smog Check test, an authorized Hyundai dealership The lack of availability of warranted parts within 30 days shall\nmay ask the owner to provide proof that the required maintenance was constitute an emergency situation (see EMERGENCY REPAIR).\nperformed when the dealership has reason to believe that the required\nmaintenance; EMERGENCY REPAIR\n\nIn an emergency, where an authorized Hyundai dealership is not\no Was not performed and reasonably available, warranty repairs may be made at any available\no If not performed, may be the cause for the particular vehicle service facility, or by the owner using any replacement part. A repair\nexceeding applicable emission standards. not being completed within 30 days also constitutes an emergency.\n\nFor a Smog check test failure, if your Warranty Claim under the 2022 HMA will reimburse you for your expenses including diagnostic charges,\nCalifornia Emission Control Systems Limited Warranties is denied, HMA for repairs covered by this warranty, for parts at HMA’s suggested\nor its dealership will provide you with a written explanation of why the retail price, and for labor at a geographically appropriate labor rate per\nclaim was denied within 30 days from the time you bring the car to a HMA’s recommended time allowance. For reimbursement, present\nHyundai dealership. all replaced parts and a copy of your paid receipt to any authorized\nHyundai dealership. HMA assumes no liability for the workmanship of\nIf the authorized Hyundai Dealership does not notify the vehicle owner the repair facility.\nwithin 30 days that a warrantable condition does not exist, then HMA\nwill repair the vehicle free of charge, unless:\n\no T he delay is requested by you, the Hyundai vehicle owner, or\no T he delay is caused by factors beyond the control of HMA or an\nauthorized Hyundai dealership.\n\n44\n\nHyundai USA ALL 22MY(Main)210201.indd 44 2021-02-01 �� 2:50:19 SECTION 11",
+        "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY\n\nCALIFORNIA VEHICLE INSPECTION PROGRAM If your Hyundai vehicle is determined to fail the Smog Check test\n\nIf your 2022 Hyundai vehicle fails to pass a Smog Check test after a by such service facility, you may deliver your Hyundai vehicle to an\n\nperiod of use of 5 years or 60,000 miles, but before a period of use of 8 authorized Hyundai dealership and have it repaired free of charge in\n\nyears or 80,000 miles, whichever occurs frst, you may choose to have accordance with this warranty.\n\nyour vehicle repaired at an authorized Hyundai dealership or another\nservice facility. OBTAINING WARRANTY SERVICE\n\nIn the event of a Claim, you must return your vehicle to an authorized\nIn the event that the Hyundai dealership or determines that the smog Hyundai dealership for examination and approval by Hyundai prior to\ncheck failure was caused by the failure or malfunction of a part listed any repair or replacement.\nin this Owner's Handbook specially noted with coverage for 8 years\nor 80,000 miles, then your Hyundai vehicle will be repaired under Warranty service will be provided by authorized Hyundai dealership\nthis limited warranty at no expense to you, unless the part failure or without charge for parts or labor.\nmalfunction was caused by abuse, neglect, or improper maintenance.\n\nHowever, if the authorized Hyundai dealership determines that the\nsmog check failure was directly caused by abuse, neglect, or improper\nmaintenance, then you will be responsible for all diagnostic and repair\ncosts related to detecting and repairing your Hyundai vehicle so it\nwill pass the Smog Check test. If you choose to have your Hyundai\nvehicle repaired at a service facility other than an authorized Hyundai\ndealership, HMA will not be liable for any diagnostic and repair\nexpenses, except where such repair is necessary by reason of an\nemergency.\n\n45\n\nHyundai USA ALL 22MY(Main)210201.indd 45 2021-02-01 �� 2:50:19S\nE\nC\nT\nIO\nN\n1\n1",
+        "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY\n\nCALIFORNIA EMISSION CONTROL WARRANTY STATEMENT MANUFACTURER’S WARRANTY COVERAGE:\n\n1. For 5 years or 60,000 miles (whichever occurs frst):\nYOUR WARRANTY RIGHTS AND OBLIGATIONS - I f your Hyundai vehicle fails a Smog Check inspection, all\n\nThe California Air Resources Board and Hyundai Motor America (HMA) necessary diagnosis, repairs and adjustments will be made by\n\nare pleased to explain the California Emission Control System Warranty HMA to ensure that your vehicle passes the inspection. This\n\non your 2022 Hyundai vehicle certifed for sale in California. is your California Emission Control System PERFORMANCE\nWARRANTY.\n\nIn California, new motor vehicles must be designed, built and equipped - I f any emission-related part on your vehicle is defective, the\n\nto meet the State’s stringent anti-smog standards. HMA must warrant part will be repaired or replaced by HMA. This is your short-term\n\nthe emission control system on your Hyundai vehicle for the periods California Emission Control System DEFECT WARRANTY.\n\nof time listed below, provided there has been no abuse, neglect or 2. L ONG-TERM CALIFORNIA EMISSION CONTROL SYSTEM DEFECT\n\nimproper maintenance of your Hyundai vehicle. WARRANTY. If an emission-related part listed in this Owner's\nHandbook on the Warranty Parts List specifically noted with\n\nYour emission control system includes parts such as the fuel injection coverage for \"7 years or 70,000 miles\" or \"8 years or 80,000 miles\" is\n\nsystem, ignition system, catalytic converter, and engine computer. Also defective, the part will be repaired or replaced by HMA. This is your\n\nincluded may be hoses, belts, connectors and other emission-related long-term California Emission Control System DEFECT WARRANTY.\n\nassemblies. Where a warrantable condition exists, HMA will repair your o Specifc emission components are covered for 7 years or 70,000\n\nHyundai vehicle at no cost to you including diagnosis, parts and labor.miles, whichever occurs frst, see Page 41, NOTE1.\no S pecifc emission components are covered for 8 years or 80,000\nmiles, whichever occurs frst, see Page 41, NOTE2.\n\n38\n\nHyundai USA ALL 22MY(Main)210201.indd 38 2021-02-01 �� 2:50:18 SECTION 11"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 46,
+          "section": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY",
+          "language": "en",
+          "similarityScore": 0.896404504776001,
+          "excerpt": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY When failing a Smog Check test, an authorized Hyundai dealership The lack of availability of warranted parts within 30 days shall may ask the owner to provide proof that the require..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 47,
+          "section": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8950830698013306,
+          "excerpt": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY CALIFORNIA VEHICLE INSPECTION PROGRAM If your Hyundai vehicle is determined to fail the Smog Check test If your 2022 Hyundai vehicle fails to pass a Smog Check test after a by such ..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 40,
+          "section": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8597879409790039,
+          "excerpt": "SECTION 11 CALIFORNIA EMISSION CONTROL SYSTEMS WARRANTY CALIFORNIA EMISSION CONTROL WARRANTY STATEMENT MANUFACTURER’S WARRANTY COVERAGE: 1. For 5 years or 60,000 miles (whichever occurs frst): YOUR WARRANTY RIGHTS AND OBLIGATIONS - I f y..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.25,
+        "answer_relevancy": 0.8755,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-14",
+      "difficulty": "complex",
+      "category": "arbitration_fees",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "In Hyundai's binding arbitration process, what fees does Hyundai pay, what initial filing fee does the customer pay, and where is the arbitration held?",
+      "reference": "Hyundai pays all arbitration fees except for the initial filing fee of $250 for JAMS or $200 for AAA. The arbitration is held in the city or county of the customer's residence, and both parties waive their right to a jury trial.",
+      "expected_pages": [
+        15
+      ],
+      "answer": "**Hyundai's Binding Arbitration Process Fees:**\n\nHyundai pays all fees for any arbitration, except for the initial filing fee of $250.\n\n**Customer's Initial Filing Fee:**\n\nThe customer pays an initial filing fee of $250.\n\n**Location of Arbitration:**\n\nThe arbitration will be held in the city or county where the customer resides.",
+      "grounded": true,
+      "latency_ms": 80059,
+      "retrieved_contexts": [
+        "SECTION 4 HYUNDAI WARRANTY INFORMATION\n\nWe will pay all fees for any arbitration except for the initial fling fee of $250 In any arbitration, the arbitrator shall be bound by the terms of this\nfor JAMS or $200 for AAA. The arbitration will be held in the city or county agreement and shall follow the applicable law. The arbitrator shall not\nof your residence. To learn more about arbitration, including the applicable have the power to commit manifest errors of law, and any award rendered\nrules and how to commence arbitration, please contact: by the arbitrator that employs a manifest error of law may be vacated\nor corrected by a court of competent jurisdiction for such error. The\nJAMS at www.jamsadr.org; 800-352-5267; or arbitrator may only resolve disputes between you and us and may not\nAAA at www.adr.org; 800-778-7879. consolidate claims without the consent of all parties. The arbitrator cannot\nhear class or representative claims or requests for relief on behalf of others\nThis agreement to arbitrate is intended to be broadly interpreted and , or issue any award or remedy in arbitration against or on behalf of anyone\nto make all disputes and claims between us (including our affiliated who is not a named party to the arbitration, as permitted by law. In other\ncompanies) relating to or arising out of your vehicle purchase, use or words, you and we may bring claims against the other only in your or our\nperformance of your vehicle, or the vehicle warranty subject to arbitration individual capacity, and not as a plaintiff or class member in any class or\nto the maximum extent permitted by law. The arbitrator (and not a court) representative action to the maximum extent permitted by law. You and\nshall decide all issues of interpretation, scope, and application of this we acknowledge and agree that, to the fullest extent permitted by law,\nagreement. we are each waiving the right to participate as a plaintiff or class member\nin any purported class action lawsuit, class-wide arbitration, private\nattorney general action, or any other representative proceeding. If a court\nor arbitrator decides that any part of this agreement to arbitrate cannot\nbe enforced as to a particular claim for relief or remedy, then that claim\nor remedy (and only that claim or remedy) must be brought in court and\nmust be stayed pending arbitration of the arbitrable claims and remedies.",
+        "do so. Please consult the “Consumer Information” Magnuson-Moss Warranty Act, shall be resolved by binding arbitration at\nsection of this handbook and the Owner’s Handbook Supplement for either your or our election, even if the claim is initially fled in a court of law.\nmore information about the BBB AUTO LINE program. Time and mileage If either you or we elect to resolve our dispute via arbitration (as opposed\nlimitations may apply. Please refer to the Owner’s Handbook Supplement to in a court of law), such binding arbitration shall be administered by and\nfor additional information regarding eligibility requirements in your state. through JAMS Mediation, Arbitration and ADR Services (JAMS) under its\nStreamlined Arbitration Rules & Procedures, or the American Arbitration\nAssociation (AAA) under its Consumer Arbitration Rules.\n\n12\n\nHyundai USA ALL 22MY(Main)210201.indd 12 2021-02-01 �� 2:50:17 SECTION 4",
+        "SECTION 4 HYUNDAI WARRANTY INFORMATION\n\nNotwithstanding the above, either you or we may fle a lawsuit in small NOTICES REGARDING THESE WARRANTIES\nclaims court for any claims that otherwise require binding arbitration, if the\nsmall claims court has jurisdiction. In addition, either you or we may invoke The warranties described in this Owner’s Handbook give you specifc legal\nany JAMS Streamlined Arbitration Rules & Procedures or AAA Consumer rights. You may have other rights that vary from state to state.\nArbitration Rules that allow you or we to have a small claims court decide  \nany claims that otherwise require binding arbitration. This agreement Under these warranties, if your vehicle is properly operated and\nevidences a transaction involving interstate commerce and shall be maintained, and was taken to an authorized Hyundai Dealership for a\ngoverned by the Federal Arbitration Act, 9 U.S.C. §§ 1-16. Judgment upon warranted repair during the warranty period, then authorized Hyundai\nany award in arbitration may be entered in any court having jurisdiction. Dealerships will, without charge, repair, replace, or adjust all parts on your\nvehicle that malfunction or fail during normal use during the applicable\nIF YOU PURCHASED OR LEASED YOUR VEHICLE IN CALIFORNIA, YOUR coverage period due to a defect in factory materials or workmanship.\nWARRANTY IS MADE SUBJECT TO THE TERMS OF THIS BINDING This warranty does not mean that each Hyundai vehicle is defect-free.\nARBITRATION PROVISION. BY USING THE VEHICLE, OR REQUESTING Defects may be unintentionally introduced into vehicles during the design\nOR ACCEPTING BENEFITS UNDER THIS WARRANTY, INCLUDING and manufacturing processes, and such defects could result in the need\nHAVING ANY REPAIRS PERFORMED UNDER WARRANTY, YOU AGREE for repairs. These warranties are provided only to remedy manufacturing\nTO BE BOUND BY THESE TERMS. IF YOU DO NOT AGREE WITH THESE defects that result in vehicle part malfunction or failure during the\nTERMS, PLEASE CONTACT US AT OPT-OUT@HMAUSA.COM WITHIN applicable warranty periods.\nTHIRTY (30) DAYS OF YOUR PURCHASE OR LEASE TO OPT-OUT OF THIS\nARBITRATION PROVISION. Nothing in this warranty should be construed as requiring defective parts\nto be replaced with parts of a different type or design than the original\npart, so long as the vehicle functions properly with the replacement part."
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 15,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.826249897480011,
+          "excerpt": "SECTION 4 HYUNDAI WARRANTY INFORMATION We will pay all fees for any arbitration except for the initial fling fee of $250 In any arbitration, the arbitrator shall be bound by the terms of this for JAMS or $200 for AAA. The arbitration wil..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 14,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.8054102659225464,
+          "excerpt": "do so. Please consult the “Consumer Information” Magnuson-Moss Warranty Act, shall be resolved by binding arbitration at section of this handbook and the Owner’s Handbook Supplement for either your or our election, even if the claim is i..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 16,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.78484046459198,
+          "excerpt": "SECTION 4 HYUNDAI WARRANTY INFORMATION Notwithstanding the above, either you or we may fle a lawsuit in small NOTICES REGARDING THESE WARRANTIES claims court for any claims that otherwise require binding arbitration, if the small claims ..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.3333,
+        "answer_relevancy": 0.9414,
+        "context_precision": 1.0,
+        "context_recall": 0.5
+      }
+    },
+    {
+      "id": "RAGAS-15",
+      "difficulty": "multi_info",
+      "category": "roadside_reimbursement_exclusions",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "If a Hyundai breaks down due to a warrantable issue, what phone number should the customer call for reimbursement, and what towing situations such as accidents or off-road driving are excluded from Roadside Assistance?",
+      "reference": "If a Hyundai dealership or authorized facility diagnoses a disablement as a warrantable issue, the customer should call Hyundai Customer Care toll-free at 1-800-633-5151 to request reimbursement. Non-warranty related tows such as accidents or incidents not caused by defects in materials or workmanship, as well as off-road conditions, are excluded from Roadside Assistance.",
+      "expected_pages": [
+        8,
+        9
+      ],
+      "answer": "**Answer:**\nFor a Hyundai that breaks down due to a warrantable issue, the customer should call 1-800-633-5151 to request reimbursement.\n\n**Details:**\nThe Hyundai Roadside Assistance Program provides reimbursement for warrantable issues, and the customer can contact Hyundai's toll-free number at 1-800-633-5151 to initiate the process.\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 8 | Section: SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+      "grounded": true,
+      "latency_ms": 83369,
+      "retrieved_contexts": [
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nCOVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or\n\nThe Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the disablement is a\n\nfollowing services: warrantable issue, please contact the Hyundai Customer Care's toll\nfree number at 1-800-633-5151 to request reimbursement.\n\no N ational Hyundai Dealership Locator Service provides you with the o E xamples of non-warranty related tows would include accidents or\n\nlocation or phone number of Hyundai Dealerships or Authorized any other tow incident that is not the result of a defect in materials\n\nService Facilities in the United States. or workmanship.\n\no Roadside Events are defned as either: o T rip Interruption Benefit: In the event a warrantable mechanical\n\n1. T owing: Transport for your vehicle to the nearest Hyundai disablement occurs more than 150 miles away from home, and your\n\nDealership or Authorized Service Facility, in the unlikely event vehicle is disabled overnight due to a repair in process, Hyundai\n\nyour vehicle is inoperable, or Roadside Assistance will reimburse you for reasonable expenses for\n\n2. Roadside Services: meals, lodging, or alternate transportation. Trip Interruption Benefit\n\n- Dead Battery/Jump Start is limited to $100 per day, subject to a three-day maximum limit per\n\n- F lat Tire Change incident.\n\n( except vehicles that have been supplied with the Tire o\tIncidental or Consequential Damages associated with a vehicle\n\nMobility Kit instead of a spare tire) failure, including without limitation loss of time; inconvenience;\n\n- Lock Out Service (keys locked in car) cost of transportation; telephone calls and lodging; loss of personal\n\n- G as Delivery (up to three gallons, where permissible, at no or commercial property; loss of pay or revenue; and loss of use of\n\ncharge when you run out) the vehicle, are not covered under this Program.\n\n6\n\nHyundai USA ALL 22MY(Main)210201.indd 6 2021-02-01 �� 2:50:17 SECTION 2",
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nEXCLUSIONS Hyundai Motor America (HMA) reserves the right to limit services\n\nRoadside Assistance is not available for off-road conditions, or or reimbursement to any owner or driver when, in Hyundai Motor\n\nconditions manifesting themselves off-road. To receive service, the America’s judgment, the claims are excessive in frequency or type of\n\nvehicle must be accessible from a publicly maintained road. occurrence.\n\nRoadside Assistance is not an Authorized Service Facility and is NOT\nA WARRANTY. For a description of the warranty covering your 2022\nHyundai, see the Hyundai New Vehicle Limited Warranty Section of this\nOwner's Handbook. Roadside Assistance is a limited service, provided to\nyou to help minimize any unforeseen vehicle operation inconvenience.\n\nThe Hyundai Roadside Assistance Program does not include\nreimbursement for any costs/charges for repairs, parts, labor, property\nloss or any other expense incurred as a result of accident/collision,\nvehicle abuse, racing, vandalism or other items not covered by the\nHyundai New Vehicle Limited Warranty. Also excluded are services for\nsnow tires, repair to studs, mounting or demounting of snow chains,\nand any fnes, fees or taxes associated with impound towing as a result\nof any actual or alleged violation of any law or regulation.\n\n7\n\nHyundai USA ALL 22MY(Main)210201.indd 7 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n2",
+        "unit. INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME;\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS\nOWNER'S RESPONSIBILITIES AND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nYour responsibilities are the same as those described in Hyundai New LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nVehicle Limited Warranty. NOT COVERED UNDER THIS WARRANTY.\n\n24\n\nHyundai USA ALL 22MY(Main)210201.indd 24 2021-02-01 �� 2:50:18 SECTION 6"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 8,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.8385409116744995,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM COVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or The Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the dis..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 9,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.7832286357879639,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM EXCLUSIONS Hyundai Motor America (HMA) reserves the right to limit services Roadside Assistance is not available for off-road conditions, or or reimbursement to any owner or driver when, in H..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 26,
+          "section": "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7801387310028076,
+          "excerpt": "unit. INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME; INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS OWNER'S RESPONSIBILITIES AND LODGING; LOSS OF PERSONAL OR COMM..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.75,
+        "answer_relevancy": 0.8839,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-16",
+      "difficulty": "multi_info",
+      "category": "warranty_service_and_tires",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "Where must a customer obtain Hyundai warranty service without charge for parts and labor, and who warrants the original equipment tires?",
+      "reference": "Hyundai warranty service must be performed by an authorized Hyundai Dealership without charge for parts or labor; the warranty does not apply to service performed by non-authorized facilities. Original equipment tires are warranted directly by the tire manufacturer, not Hyundai.",
+      "expected_pages": [
+        24
+      ],
+      "answer": "**Answer:**\nHyundai warranty service must be obtained from an authorized Hyundai Dealership without charge for parts or labor.\n\n**Details:**\nAccording to the Hyundai Owner's Handbook & Warranty Information, warranty service will be provided by an authorized Hyundai Dealership without charge for parts or labor. This warranty will not apply to warranty service performed by those other than an authorized Hyundai Dealership.\n\n**Source:**\n[Excerpt 1 | Manual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 24 | Section: SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY]",
+      "grounded": true,
+      "latency_ms": 54564,
+      "retrieved_contexts": [
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nOBTAINING WARRANTY SERVICE\n\nWarranty service will be provided by an authorized Hyundai Dealership\nwithout charge for parts or labor. This warranty will not apply to\nwarranty service performed by those other than an authorized Hyundai\nDealership.\n\nTIRE INFORMATION\nTires originally equipped on Hyundai vehicles are warranted directly by\nthe tire manufacturer.\n\nIn the event that you need assistance in locating an authorized tire\ndealership, please contact your authorized Hyundai Dealership, or the\nHyundai Customer Care.\n\n22\n\nHyundai USA ALL 22MY(Main)210201.indd 22 2021-02-01 �� 2:50:17 SECTION 5",
+        "a different type or design than the original\npart, so long as the vehicle functions properly with the replacement part.\nMoreover, Hyundai and its authorized Hyundai Dealerships are entitled to\na reasonable time and a reasonable number of attempts within which to\ndiagnose and repair any defect covered by these warranties.\n\n14\n\nHyundai USA ALL 22MY(Main)210201.indd 14 2021-02-01 �� 2:50:17 SECTION 4",
+        "SECTION 4 HYUNDAI WARRANTY INFORMATION\n\nAs a condition of these warranties, you are responsible for properly using,\nmaintaining, and caring for your vehicle as outlined in the Hyundai Owner’s\nManual. The Owner’s Manual indicates the scheduled maintenance\nrequired for your vehicle: proper maintenance guards against major repair\nexpenses resulting from neglect or inadequate maintenance, may help\nincrease the value you receive when you sell or trade your vehicle, and is\nimportant in allowing your vehicle to comply with applicable emissions\nstandards.\n \nIt is your responsibility to make sure that all of the scheduled maintenance\nis performed and that the materials used meet Hyundai engineering\nspecifications. Failure to perform scheduled maintenance as specified\nin the Hyundai Owner’s Manual may invalidate warranty coverage on\nparts affected by the lack of maintenance. Make sure that receipts\nfor completed maintenance work are retained with the vehicle. Your\nauthorized Hyundai Dealership has factory-trained technicians who can\nperform the required maintenance using new Hyundai Genuine Parts or\nHyundai authorized remanufactured parts.\n\n15\n\nHyundai USA ALL 22MY(Main)210201.indd 15 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n4"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 24,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8628191351890564,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY OBTAINING WARRANTY SERVICE Warranty service will be provided by an authorized Hyundai Dealership without charge for parts or labor. This warranty will not apply to warranty service performed..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 16,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.7840887308120728,
+          "excerpt": "a different type or design than the original part, so long as the vehicle functions properly with the replacement part. Moreover, Hyundai and its authorized Hyundai Dealerships are entitled to a reasonable time and a reasonable number of..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 17,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.782988965511322,
+          "excerpt": "SECTION 4 HYUNDAI WARRANTY INFORMATION As a condition of these warranties, you are responsible for properly using, maintaining, and caring for your vehicle as outlined in the Hyundai Owner’s Manual. The Owner’s Manual indicates the sched..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.6667,
+        "answer_relevancy": 0.9047,
+        "context_precision": 1.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-17",
+      "difficulty": "multi_info",
+      "category": "consumer_escalation_bbb",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What are the escalation steps if a customer is unsatisfied with dealership service, what is Hyundai Customer Care's mailing address and email, and what phone number initiates BBB AUTO LINE arbitration?",
+      "reference": "Customers should first speak with the Service Manager or General Manager at the dealership, and if additional help is needed, contact Hyundai Customer Care at PO Box 20850, Fountain Valley, CA 92728, phone 1-800-633-5151, or email Consumeraffairs@hmausa.com. To begin Alternative Dispute Resolution (BBB AUTO LINE arbitration), customers should call the Council of Better Business Bureaus at 1-800-955-5100.",
+      "expected_pages": [
+        10,
+        11,
+        39
+      ],
+      "answer": "**Escalation Steps for Unsatisfied Customers:**\n\n1.  Speak to the Service Advisor at the dealership to resolve the issue.\n2.  If the issue is not resolved, ask to speak with the Service Manager.\n3.  If the issue is still not resolved, contact Hyundai Customer Care at 1-800-633-5151.\n4.  If the issue is not resolved, contact the Hyundai Customer Care Escalation Department at 1-800-633-5151 (option 2).\n5.  If the issue is still not resolved, contact the Hyundai Customer Care Manager at 1-800-633-5151 (option 3).\n6.  If the issue is not resolved, contact the Hyundai Customer Care Director at 1-800-633-5151 (option 4).\n\n**Hyundai Customer Care Mailing Address:**\n\nHyundai Customer Care\nPO Box 20850\nFountain Valley, CA 92728\n\n**Hyundai Customer Care Email:**\n\nConsumeraffairs@hmausa.com\n\n**BBB AUTO LINE Arbitration Phone Number:**\n\n1-800-955-5100",
+      "grounded": true,
+      "latency_ms": 115890,
+      "retrieved_contexts": [
+        "SECTION 3 CONSUMER INFORMATION\n\nALTERNATIVE DISPUTE RESOLUTION Hyundai Customer Care\n\nHyundai Motor America’s internal consumer assistance process will PO Box 20850\n\nmake every effort to resolve every customer concern in a satisfactory Fountain Valley, CA 92728\n\nmanner. We realize, however, that mutual agreement on some issues Consumeraffairs@hmausa.com\n\nmay not be possible. To ensure that you have had an opportunity to\nhave your concern fully reviewed, Hyundai Motor America provides an To begin the Alternative Dispute Resolution (arbitration) process, simply\n\nAlternative Dispute Resolution (arbitration) program. Hyundai offers call the Council of Better Business Bureaus at 1-800-955-5100 and you will\n\nthe program through: be sent a Customer Claim Form, along with a handbook describing how\nBBB AUTO LINE works. Time, mileage and other limitations may apply.\n\nBBB AUTO LINE a Division of BBB National Programs, Inc.\n1676 International Drive, Suite 550 If you wish to use the BBB AUTOLINE program and you qualify for\n\nMcLean, VA 22102 participation, you will be required to provide the following information:\n\n1-800-955-5100 - Your name and address;\n\nwww.bbb.org/autoline/ - The Vehicle Identifcation Number;\n- True make, model, & year of your vehicle; and\n\nThis service is provided at no cost to you and is part of Hyundai’s effort -\tA description of the problem with your vehicle.\n\nto provide you with an impartial third-party organization to equitably\nresolve your concerns. BBB AUTOLINE may also ask you for other information that may help\nto resolve your concerns, such as the purchase price of the vehicle, the\n\nAUTO LINE will perform arbitration services on disputes involving mileage at the time of purchase, the current mileage and copies of repair\n\nHyundai vehicles with an alleged nonconformity, defect, or defcient orders.\n\nwarranty performance, as may be required by state or federal law.\nNOTE: If your state law requires written notifcation to the manufacturer Please refer to the Owner’s Handbook Supplement for additional\n\nplease write: information regarding eligibility requirements in your state.\n\n9\n\nHyundai USA ALL 22MY(Main)210201.indd 9 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n3",
+        "do so. Please consult the “Consumer Information” Magnuson-Moss Warranty Act, shall be resolved by binding arbitration at\nsection of this handbook and the Owner’s Handbook Supplement for either your or our election, even if the claim is initially fled in a court of law.\nmore information about the BBB AUTO LINE program. Time and mileage If either you or we elect to resolve our dispute via arbitration (as opposed\nlimitations may apply. Please refer to the Owner’s Handbook Supplement to in a court of law), such binding arbitration shall be administered by and\nfor additional information regarding eligibility requirements in your state. through JAMS Mediation, Arbitration and ADR Services (JAMS) under its\nStreamlined Arbitration Rules & Procedures, or the American Arbitration\nAssociation (AAA) under its Consumer Arbitration Rules.\n\n12\n\nHyundai USA ALL 22MY(Main)210201.indd 12 2021-02-01 �� 2:50:17 SECTION 4",
+        "SECTION 3 CONSUMER INFORMATION\n\nHYUNDAI’S CONSUMER ASSISTANCE PROCESS 2) S hould you require additional assistance, speak with the Service\n\nHyundai is dedicated to achieving the highest level of consumer Manager or General Manager at the dealership.\n\nsatisfaction with our product through quality design and workmanship 3) A fter consulting with your dealership, if you feel additional\n\nand customer service. Your Hyundai dealership is in the best position to clarifcation or help is needed, write or call Hyundai Customer Care :\n\nassist you with your sales, service or parts needs.\nHyundai Customer Care\n\nIn the event you have a concern with your vehicle, being able to PO Box 20850\n\nprovide the information below will be helpful in seeking assistance: Fountain Valley, CA 92728\n1-800-633-5151\n\n- Name and address Consumeraffairs@hmausa.com\n\n- Vehicle model and model year\n- Date of purchase Hyundai Customer Care representatives are available Monday through\n\n- Vehicle Identifcation Number Friday, between the hours of 6:00 AM and 5:00 PM PST and Saturday\n\n(a 17-Digit number found on driver’s side dashboard) between 6:30 AM and 3:00 PM PST (English). For Hyundai Customer\n\n- Current mileage Care assistance in Spanish or Korean, representatives are available\n\n- Selling and servicing dealership Monday through Friday between 6:30 AM and 3:00 PM PST. They are\n\n- Service history of your vehicle prepared to answer any questions regarding your Hyundai, and may\n\n- Brief description of concern also provide assistance in getting your concern resolved through the\n\n- Day/evening telephone number dealership.\n\n- What you are seeking\n\nWe recommend you use the following steps to resolve your vehicle's\nperformance or servicing concerns:\n\n1) F irst, speak to the Service Advisor at the dealership. This person is in\nthe best position to respond to your concerns.\n\n8\n\nHyundai USA ALL 22MY(Main)210201.indd 8 2021-02-01 �� 2:50:17 SECTION 3"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 11,
+          "section": "SECTION 3 CONSUMER INFORMATION",
+          "language": "en",
+          "similarityScore": 0.8271031379699707,
+          "excerpt": "SECTION 3 CONSUMER INFORMATION ALTERNATIVE DISPUTE RESOLUTION Hyundai Customer Care Hyundai Motor America’s internal consumer assistance process will PO Box 20850 make every effort to resolve every customer concern in a satisfactory Foun..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 14,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.7928581237792969,
+          "excerpt": "do so. Please consult the “Consumer Information” Magnuson-Moss Warranty Act, shall be resolved by binding arbitration at section of this handbook and the Owner’s Handbook Supplement for either your or our election, even if the claim is i..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 10,
+          "section": "SECTION 3 CONSUMER INFORMATION",
+          "language": "en",
+          "similarityScore": 0.7879843711853027,
+          "excerpt": "SECTION 3 CONSUMER INFORMATION HYUNDAI’S CONSUMER ASSISTANCE PROCESS 2) S hould you require additional assistance, speak with the Service Hyundai is dedicated to achieving the highest level of consumer Manager or General Manager at the d..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.6667,
+        "answer_relevancy": 0.884,
+        "context_precision": 0.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-18",
+      "difficulty": "multi_info",
+      "category": "maintenance_obligations_records",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What are the owner's responsibilities regarding scheduled maintenance and service receipts, and who is allowed to perform maintenance or repairs on emission control systems?",
+      "reference": "As a condition of warranty coverage, owners must perform scheduled maintenance using materials meeting Hyundai engineering specifications, retain maintenance service records and receipts, and transfer those receipts to subsequent owners. Maintenance, replacement, or repair of emission control devices and systems may be performed by any qualified automotive repair establishment or individual.",
+      "expected_pages": [
+        17,
+        22,
+        37,
+        38
+      ],
+      "answer": "**Answer:**\nThe owner's responsibilities regarding scheduled maintenance and service receipts are to properly use, maintain, and care for their vehicle as outlined in the Hyundai Owner's Manual. The owner is also responsible for making sure that all of the scheduled maintenance is performed and that the materials used meet Hyundai engineering specifications.\n\n**Details:**\nAccording to the manual, failure to perform scheduled maintenance as specified in the Hyundai Owner's Manual may invalidate warranty coverage on parts affected by the lack of maintenance. The owner should retain receipts for completed maintenance work with the vehicle.\n\n**Source:**\nSection 4 HYUNDAI WARRANTY INFORMATION, Page 17, Section: SECTION 4 HYUNDAI WARRANTY INFORMATION, Hyundai Owner's Handbook & Warranty Information.\n\n**Additional Information:**\nThe use of replacement parts that are not equivalent to Hyundai Genuine Parts may impair the effectiveness of the emission control system. The owner should determine that any replacement parts used for maintenance or for the repair of components affecting emission control are warranted by their manufacturer to be equivalent to Hyundai Genuine Parts in performance and durability.\n\n**Source:**\nSECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY, Page 37, Section: SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY, Hyundai Owner's Handbook & Warranty Information.\n\n**Authorized Personnel:**\nOnly qualified automotive repair establishments or individual technicians certified pursuant to applicable emission regulations are allowed to perform maintenance or repairs on emission control systems. The use of replacement parts that are not certified pursuant to applicable emission regulations may deny claims under the Federal Emission Performance Warranty.\n\n**Source:**\nSECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY, Page 37, Section: SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY, Hyundai Owner's Handbook & Warranty Information.",
+      "grounded": true,
+      "latency_ms": 165725,
+      "retrieved_contexts": [
+        "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY\n\nReceipts covering the performance of maintenance service should CLAIMS PROCEDURE\nbe retained in the event questions arise concerning maintenance. To obtain warranty service under these warranties, the owner should\nThese receipts should be transferred to each subsequent owner of return the vehicle to an authorized Hyundai dealership place of\nthis vehicle. HMA reserves the right to deny warranty coverage if the business during its normal service business hours, where such service\nvehicle has not been properly maintained. However, denial will not be will be performed at no charge for parts, labor, diagnosis and tax.\nbased solely on the absence of maintenance records.\n\nIf an owner’s warranty claim under the 2022 Federal Emission\nThese warranties apply only to vehicles manufactured to United Performance Warranty is denied, HMA will provide the owner with\nStates' specifcations which are distributed by Hyundai Motor America a written explanation of why the claim was denied 1) within 30 days\nand registered and normally operated in the 50 United States and from the time you bring the car to a Hyundai dealership, or 2) within\nWashington, D.C., the commonwealth of Puerto Rico, the Virgin Islands, the time required by local, state, or federal law for the vehicle to be\nGuam, and American Samoa, and includes the commonwealth of the repaired without incurring further penalty, whichever is shorter.\nNorthern Mariana Islands. Vehicles manufactured to other than United\nStates' specifications, distributed by other than HMA and registered Failure to provide an explanation within the 30-day period shall\nand normally operated outside the 50 United States and Washington, obligate HMA to remedy the nonconformity under the Federal Emission\nD.C., the commonwealth of Puerto Rico, the Virgin Islands, Guam, Performance Warranty except:\nand American Samoa, or the Commonwealth of the Northern Mariana\nIslands are entitled to service of the emission control systems on the o W hen delay is requested by the vehicle owner.\nbasis of the warranty applicable to such other distribution country. o W hen delay is caused by factors beyond the control of HMA or\nauthorized Hyundai Dealership.\n\n36\n\nHyundai USA ALL 22MY(Main)210201.indd 36 2021-02-01 �� 2:50:18 SECTION 10",
+        "SECTION 4 HYUNDAI WARRANTY INFORMATION\n\nAs a condition of these warranties, you are responsible for properly using,\nmaintaining, and caring for your vehicle as outlined in the Hyundai Owner’s\nManual. The Owner’s Manual indicates the scheduled maintenance\nrequired for your vehicle: proper maintenance guards against major repair\nexpenses resulting from neglect or inadequate maintenance, may help\nincrease the value you receive when you sell or trade your vehicle, and is\nimportant in allowing your vehicle to comply with applicable emissions\nstandards.\n \nIt is your responsibility to make sure that all of the scheduled maintenance\nis performed and that the materials used meet Hyundai engineering\nspecifications. Failure to perform scheduled maintenance as specified\nin the Hyundai Owner’s Manual may invalidate warranty coverage on\nparts affected by the lack of maintenance. Make sure that receipts\nfor completed maintenance work are retained with the vehicle. Your\nauthorized Hyundai Dealership has factory-trained technicians who can\nperform the required maintenance using new Hyundai Genuine Parts or\nHyundai authorized remanufactured parts.\n\n15\n\nHyundai USA ALL 22MY(Main)210201.indd 15 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n4",
+        "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY\n\nREPLACEMENT PARTS MAINTENANCE SERVICE\n\nIt is recommended that any replacement parts used for maintenance MAINTENANCE, REPLACEMENT OR REPAIR OF THE EMISSION\nor for the repair of emission control systems be new or remanufactured CONTROL DEVICES AND SYSTEMS MAY BE PERFORMED BY ANY\nHyundai Genuine Parts. QUALIFIED AUTOMOTIVE REPAIR ESTABLISHMENT OR INDIVIDUAL\nUSING ANY PART CERTIFIED PURSUANT TO APPLICABLE EMISSION\nTHE WARRANTY OBLIGATIONS ARE NOT DEPENDENT UPON THE REGULATIONS:\nUSE OF ANY PARTICULAR BRAND OF REPLACEMENT PARTS. THE HOWEVER, WARRANTY SERVICE MUST BE PERFORMED BY AN\nOWNER MAY ELECT TO USE NON-GENUINE HYUNDAI PARTS FOR AUTHORIZED HMA DEALERSHIP.\nREPLACEMENT PURPOSES. THE USE OF REPLACEMENT PARTS\nWHICH ARE NOT EQUIVALENT MAY IMPAIR THE EFFECTIVENESS OF Claims under the Federal Emission Performance Warranty may not be\nTHE EMISSION CONTROL SYSTEM. denied due to the failure of a properly installed certifed non-Hyundai\nGenuine Part.\nIf other than Hyundai Genuine Parts are used for maintenance\nreplacements or for the repair of components affecting emission Claims may be denied on the basis of an uncertifed replacement part\ncontrol, the owner should determine that such parts are warranted used in the maintenance or repair of a vehicle if Hyundai presents\nby their manufacturer to be equivalent to Hyundai Genuine Parts in evidence that the uncertified replacement part is either defective\nperformance and durability. in materials or workmanship or not equivalent from an emission\nstandpoint to the original equipment part and the vehicle owner is\n\"New or Remanufactured Hyundai Genuine Parts\" when used in unable to rebut the evidence.\nconnection with Hyundai vehicles, means parts manufactured by\nor approved by Hyundai, designed for use on Hyundai vehicles and\ndistributed by HMA.\n\n35\n\nHyundai USA ALL 22MY(Main)210201.indd 35 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n1\n0"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 38,
+          "section": "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7264546155929565,
+          "excerpt": "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY Receipts covering the performance of maintenance service should CLAIMS PROCEDURE be retained in the event questions arise concerning maintenance. To obtain warranty service under these war..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 17,
+          "section": "SECTION 4 HYUNDAI WARRANTY INFORMATION",
+          "language": "en",
+          "similarityScore": 0.7250405550003052,
+          "excerpt": "SECTION 4 HYUNDAI WARRANTY INFORMATION As a condition of these warranties, you are responsible for properly using, maintaining, and caring for your vehicle as outlined in the Hyundai Owner’s Manual. The Owner’s Manual indicates the sched..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 37,
+          "section": "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7165274620056152,
+          "excerpt": "SECTION 10 FEDERAL EMISSION PERFORMANCE WARRANTY REPLACEMENT PARTS MAINTENANCE SERVICE It is recommended that any replacement parts used for maintenance MAINTENANCE, REPLACEMENT OR REPAIR OF THE EMISSION or for the repair of emission con..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.8889,
+        "answer_relevancy": 0.8437,
+        "context_precision": 0.0,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-19",
+      "difficulty": "multi_info",
+      "category": "warranty_summary_comparison",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "Compare the warranty duration and mileage limits for Radio/Navigation/Bluetooth, New Vehicle Limited Warranty, Anti-Perforation, and Original Owner Powertrain on a 2022 Hyundai.",
+      "reference": "On a 2022 Hyundai, Radio/Navigation/Bluetooth is covered for 5 years / 60,000 miles, the New Vehicle Limited Warranty is 5 years / 60,000 miles, Anti-Perforation is covered for 7 years / unlimited mileage, and the Original Owner Powertrain Limited Warranty is 10 years / 100,000 miles.",
+      "expected_pages": [
+        18
+      ],
+      "answer": "**Answer:**\n\nThe warranty duration and mileage limits for the specified components on a 2022 Hyundai are as follows:\n\n*   **Radio/Navigation/Bluetooth:** 1 year/unlimited mileage\n*   **New Vehicle Limited Warranty:** 5 years/60,000 miles\n*   **Anti-Perforation:** 7 years/UNLIMITED MILEAGE\n*   **Original Owner Powertrain:** 10 years/100,000 miles\n\n**Details:**\n\nThe New Vehicle Limited Warranty covers the vehicle for 5 years or 60,000 miles, whichever occurs first. The Anti-Perforation warranty covers the vehicle for 7 years or unlimited mileage, whichever occurs first. The Original Owner Powertrain warranty covers the powertrain for 10 years or 100,000 miles, whichever occurs first.\n\n**Source:**\n\n*   Manual: 2022 Hyundai Owner's Handbook & Warranty Information\n*   Page: 49\n*   Section: SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+      "grounded": true,
+      "latency_ms": 112092,
+      "retrieved_contexts": [
+        "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY\n\nWARRANTOR\n\nHyundai Motor America (HMA) warrants your new 2022 Hyundai\nvehicle pursuant to the limited warranties described in this Owner's\nHandbook.\n\nLIMITATIONS\nAny implied warranty of merchantability or fitness for a particular\npurpose is limited to the duration of these written warranties, except\nwhere the duration of implied warranties is limited by state law, in which\ncase the state law duration limit shall apply. Some states do not allow\nlimitations on how long an implied warranty lasts, so the above limitation\nmay not apply to you.\n\nThese stated warranties give you specific legal rights. You may have\nother rights, which vary from state to state depending upon applicable\nstate law.\n\nINCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING WITHOUT\nLIMITATION, LOSS OF TIME, INCONVENIENCE, LOSS OF USE OF THE\nVEHICLE, OR COMMERCIAL LOSS ARE NOT COVERED UNDER THIS\nWARRANTY.\n\nSome states do not allow the exclusion or limitation of incidental or\nconsequential damages, so the above limitation or exclusion may not\napply to you.\n\n17\n\nHyundai USA ALL 22MY(Main)210201.indd 17 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n5",
+        "HYUNDAI SUMMARY OF WARRANTY COVERAGE\nYEARS\n1 2 3 4 5 6 7 8 9 10\nNew Vehicle 5 years/60,000 miles\n• Adjustments 1 year/12,000 miles\n• Air Conditioner Refrigerant Charge 1 year/UNLIMITED MILEAGE\n• Paint 3 years/36,000 miles\n• Radio,\nNavigation System, Bluetooth 5 years/60,000 miles\n\n• 12V Battery 3 years/36,000 miles\nHybrid, Plug-in Hybrid, and Electric Vehicle System10 years/100,000 miles\nPowertrain ① 5 years/60,000 miles 10 years/100,000 miles (ORIGINAL OWNER)\nAnti - Perforation 7 years/UNLIMITED MILEAGE\nEmissions - Federal 5 years/60,000 miles (or up to frst required scheduled maintenance, whichever occurs frst)\nEmissions - Federal Specifc Components ② 8 years/80,000 miles\nEmissions - California 5 years/60,000 miles (or up to frst required scheduled maintenance, whichever occurs frst)\nEmissions - California Specifc Components ③ 8 years/80,000 miles OR 7 years/70,000 miles\nReplacement Parts 1 year/12,000 miles\nAccessories ④ 1 year/UNLIMITED MILEAGE\n\n①\tO riginal Owner 10 Years/100,000 Miles, Subsequent Owner(s) 5 Years/60,000 Miles\n②\tSpecifc components, see \"Federal Emission Warranty Parts,\" NOTE1, page 33\n③\tSpecifc components, see \"California Emission Warranty Parts,\" NOTE1 and NOTE3, page 41\n④\tAccessory may also be covered by a separate mfr. warranty after the HMA Warranty expires.\n\n16\n\nHyundai USA ALL 22MY(Main)210201.indd 16 2021-02-01 �� 2:50:17",
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nACCESSORY WARRANTY PERIOD OWNER’S RESPONSIBILITIES AND OBLIGATIONS\n\nA Hyundai Genuine accessory installed by an authorized Hyundai * P roper use, maintenance, and care of the vehicle (part) in\ndealership on a new vehicle at the time of, prior to, or after the accordance with the instructions contained in the Hyundai Owner’s\nvehicle’s date of delivery to the original retail purchaser, or the date Manual.\nthe vehicle is frst put into service, is covered under the New Vehicle * R etention of maintenance service records. It may be necessary\nLimited Warranty and is limited to 1 years from the date of original for the customer to demonstrate and prove that the required\nretail delivery or date of frst use, or unlimited miles, whichever occurs maintenance has been performed, as specified in the Hyundai\nfrst. Owner’s Manual.\n* R etention of the customer’s copy of the original repair order or\nA Hyundai Genuine accessory purchased over-the-counter is original part counter sales receipts. The repair order or sales slip\nwarranted for 1 year/unlimited mileage. receipt will state the date of the parts sale. For parts originally\ninstalled by an authorized Hyundai dealership, the repair order\nAn air conditioning system installed by an authorized Hyundai must also state the mileage of the vehicle at the time of original\ndealership is covered for 1 year or twelve thousand (12,000) miles, replacement.\nwhichever occurs first, or the remainder of the New Vehicle Limited * D elivery of the part or accessory and supporting documentation\nWarranty, whichever is greater, from the date of installation. An AM/ indicating the date and, if applicable, mileage at time of purchase and\nFM radio, air conditioning system, Bluetooth or navigational system installation during regular parts and/or service hours to any authorized\npurchased over the counter is warranted for 1 year/unlimited mileage. Hyundai dealership to obtain warranty service.\nAM/FM radio, navigational system, and Bluetooth are covered for 1\nyear/unlimited mileage if purchased and installed after the vehicle has\nbeen retailed or placed into service.\n\n47\n\nHyundai USA ALL 22MY(Main)210201.indd 47 2021-02-01 �� 2:50:19S\nE\nC\nT\nIO\nN\n1\n2"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 19,
+          "section": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8098169565200806,
+          "excerpt": "SECTION 5 HYUNDAI NEW VEHICLE LIMITED WARRANTY WARRANTOR Hyundai Motor America (HMA) warrants your new 2022 Hyundai vehicle pursuant to the limited warranties described in this Owner's Handbook. LIMITATIONS Any implied warranty of mercha..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 18,
+          "section": "HYUNDAI SUMMARY OF WARRANTY COVERAGE",
+          "language": "en",
+          "similarityScore": 0.7961438894271851,
+          "excerpt": "HYUNDAI SUMMARY OF WARRANTY COVERAGE YEARS 1 2 3 4 5 6 7 8 9 10 New Vehicle 5 years/60,000 miles • Adjustments 1 year/12,000 miles • Air Conditioner Refrigerant Charge 1 year/UNLIMITED MILEAGE • Paint 3 years/36,000 miles • Radio, Naviga..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 49,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.7944080829620361,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY ACCESSORY WARRANTY PERIOD OWNER’S RESPONSIBILITIES AND OBLIGATIONS A Hyundai Genuine accessory installed by an authorized Hyundai * P roper use, maintenance, and care of the v..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.8182,
+        "answer_relevancy": 0.9123,
+        "context_precision": 0.5,
+        "context_recall": 1.0
+      }
+    },
+    {
+      "id": "RAGAS-20",
+      "difficulty": "multi_info",
+      "category": "incidental_damages_and_accessories",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "How are Hyundai Genuine accessories installed by an authorized dealership on a new vehicle covered, and are incidental or consequential damages like lodging, transportation, or loss of pay covered by Hyundai warranties?",
+      "reference": "A Hyundai Genuine accessory installed by an authorized Hyundai dealership on a new vehicle is covered under the New Vehicle Limited Warranty (limited to 1 year from the date of original retail delivery or first use). Incidental or consequential damages—including loss of time, inconvenience, cost of transportation, telephone calls, lodging, loss of personal or commercial property, loss of pay or revenue, and loss of vehicle use—are not covered under Hyundai warranties.",
+      "expected_pages": [
+        26,
+        48,
+        49
+      ],
+      "answer": "**Answer:**\nHyundai Genuine accessories installed by an authorized dealership on a new vehicle are covered under the Hyundai Genuine Parts and Accessories Limited Warranty, which is part of the New Vehicle Limited Warranty. This warranty covers the replacement parts and accessories supplied by Hyundai Motor America for a period of 12 months or 12,000 miles, whichever occurs first.\n\n**Details:**\nThe Hyundai Genuine Parts and Accessories Limited Warranty is a separate warranty that covers the replacement parts and accessories supplied by Hyundai Motor America. This warranty is in addition to the New Vehicle Limited Warranty and provides additional protection for Hyundai Genuine parts and accessories.\n\n**Source:**\nManual: 2022 Hyundai Owner's Handbook & Warranty Information | Page: 48 | Section: SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY.\n\n**Additional Information:**\nIncidental or consequential damages, such as lodging, transportation, or loss of pay, are not covered by Hyundai warranties. These types of damages are considered part of the normal wear and tear of the vehicle and are not considered a defect in material or workmanship. However, Hyundai does offer a roadside assistance program that can help cover some of these costs.",
+      "grounded": true,
+      "latency_ms": 104912,
+      "retrieved_contexts": [
+        "covered under this warranty which proves to be defective will be INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A\n\nrepaired or replaced by an authorized Hyundai dealership using new VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME;\nor remanufactured Hyundai Genuine Parts. This warranty coverage INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS\napplies to the vehicle regardless of a change in ownership and is AND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\ntransferable to subsequent owners. Failures, other than those resulting LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nfrom defects in material or workmanship, which arise solely as a result NOT COVERED UNDER THIS WARRANTY.\nof owner abuse and/or lack of proper maintenance, are not covered by\nthe warranty.\n\n29\n\nHyundai USA ALL 22MY(Main)210201.indd 29 2021-02-01 �� 2:50:18S\nE\nC\nT\nIO\nN\n9",
+        "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY\n\nWHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD\n\nWarranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited to 1 year\nReplacement Part or Accessory supplied from Hyundai Motor America from the date of installation, or twelve thousand (12,000) miles of\nwhich is found to be defective in material or workmanship under service, whichever occurs frst, for Hyundai Genuine replacement parts\nnormal use and maintenance, except any item specifcally referred to supplied by HMA and purchased from and installed by an authorized\nin the section \"What is Not Covered.\" Hyundai dealership. Parts replaced under the terms of the New Vehicle\nLimited Warranty, Powertrain Limited Warranty, Federal Emission\nRepairs are to be performed using New Hyundai Genuine Parts or Defect Warranty, Federal Emission Performance Warranty or California\nHyundai authorized remanufactured parts. Emission Control Systems Warranty, are warranted for the remainder of\nthe applicable warranty which the part was previously replaced under.\nParts/Accessories that were sold and installed by an Authorized\nHyundai Dealership will be repaired or replaced without charge for Certain Emission Control System items require scheduled replacement\nparts/accessories and labor. If the parts/accessories were not originally as part of the scheduled maintenance of the vehicle (i.e. spark plugs).\ninstalled by an Authorized Hyundai Dealership, they will be repaired or Replacement of these items is warranted in normal service up to the\nreplaced without charge for parts/accessories, but labor charges will frst replacement interval only (Refer to the Hyundai Owner’s Manual\nnot be covered. and its scheduled maintenance section). Genuine Hyundai Parts and\nAccessories supplied by HMA and purchased from an authorized\nINCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A Hyundai dealership, but not installed by an authorized Hyundai\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME; dealership, are covered for twelve (12) months from the date of\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS purchase from the authorized Hyundai dealership.\nAND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nLOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nNOT COVERED UNDER THIS WARRANTY.\n\n46",
+        "unit. INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A\nVEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME;\nINCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS\nOWNER'S RESPONSIBILITIES AND LODGING; LOSS OF PERSONAL OR COMMERCIAL PROPERTY;\nYour responsibilities are the same as those described in Hyundai New LOSS OF PAY OR REVENUE; AND LOSS OF USE OF THE VEHICLE, ARE\nVehicle Limited Warranty. NOT COVERED UNDER THIS WARRANTY.\n\n24\n\nHyundai USA ALL 22MY(Main)210201.indd 24 2021-02-01 �� 2:50:18 SECTION 6"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 31,
+          "section": "SECTION 9 FEDERAL EMISSION DEFECT WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8757177591323853,
+          "excerpt": "covered under this warranty which proves to be defective will be INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A repaired or replaced by an authorized Hyundai dealership using new VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS ..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 48,
+          "section": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8353620767593384,
+          "excerpt": "SECTION 12 REPLACEMENT PARTS AND ACCESSORIES LIMITED WARRANTY WHAT IS COVERED REPLACEMENT PART WARRANTY PERIOD Warranty coverage is for repair or replacement of any Hyundai Genuine The Replacement Parts Limited Warranty period is limited..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 26,
+          "section": "SECTION 6 HYUNDAI HYBRID, PLUG-IN HYBRID, AND ELECTRIC VEHICLE SYSTEM WARRANTY",
+          "language": "en",
+          "similarityScore": 0.8301951885223389,
+          "excerpt": "unit. INCIDENTAL OR CONSEQUENTIAL DAMAGES ASSOCIATED WITH A VEHICLE FAILURE, INCLUDING WITHOUT LIMITATION LOSS OF TIME; INCONVENIENCE; COST OF TRANSPORTATION; TELEPHONE CALLS OWNER'S RESPONSIBILITIES AND LODGING; LOSS OF PERSONAL OR COMM..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": 0.4,
+        "answer_relevancy": 0.9059,
+        "context_precision": 1.0,
+        "context_recall": 0.5
+      }
+    }
+  ]
+}

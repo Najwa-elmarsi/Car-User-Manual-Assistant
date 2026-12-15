@@ -59,7 +59,7 @@
     "model": "Altima",
     "year": 2023,
     "fuelType": "Gasoline (2.5L / 2.0L VC-Turbo)",
-    "description": "Mid-size Sedan - Official Nissan USA 2023 Owner's Manual (model-isolation comparison vehicle)",
+    "description": "Mid-size Sedan - Official Nissan USA 2023 Owner's Manual",
     "manuals": [
       {
         "title": "2023 Nissan Altima Owner's Manual",
@@ -67,6 +67,22 @@
         "documentType": "OWNERS_MANUAL",
         "language": "en",
         "officialSourceUrl": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/altima/2023/2023-nissan-altima-owner-manual.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Nissan",
+    "model": "Versa",
+    "year": 2024,
+    "fuelType": "Gasoline (1.6L)",
+    "description": "Subcompact Sedan - Official Nissan USA 2024 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2024 Nissan Versa Owner's Manual",
+        "relativeFilePath": "nissan/nissan_versa_2024_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.nissanusa.com/content/dam/Nissan/us/manuals-and-guides/versasedan/2024/2024-nissan-versa-owner-manual.pdf"
       }
     ]
   },
@@ -99,6 +115,246 @@
         "documentType": "MAINTENANCE_WARRANTY",
         "language": "en",
         "officialSourceUrl": "https://www.hyundaiusa.com/content/dam/hyundai/us/com/pdf/assurance/2022_Owners_Handbook_Warranty.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Elantra",
+    "year": 2023,
+    "fuelType": "Gasoline / Hybrid",
+    "description": "Compact Sedan - Official Hyundai USA 2023 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2023 Hyundai Elantra Owner's Manual",
+        "relativeFilePath": "hyundai/hyundai_elantra_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2023/elantra/2023-Elantra-Owners-Manual.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Kona",
+    "year": 2023,
+    "fuelType": "Gasoline / Electric",
+    "description": "Subcompact SUV - Official Hyundai USA 2023 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2023 Hyundai Kona Owner's Manual",
+        "relativeFilePath": "hyundai/hyundai_kona_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2023/kona/2023-Kona-OM.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Hyundai",
+    "model": "Tucson",
+    "year": 2022,
+    "fuelType": "Gasoline / Hybrid / Plug-In Hybrid",
+    "description": "Compact SUV - Official Hyundai USA 2022 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2022 Hyundai Tucson Owner's Manual",
+        "relativeFilePath": "hyundai/hyundai_tucson_2022_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://owners.hyundaiusa.com/content/dam/hyundai/us/myhyundai/manuals/glovebox-manual/2022/tucson/2022-Tucson-Owners-Manual1.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Honda",
+    "model": "Accord",
+    "year": 2022,
+    "fuelType": "Gasoline / Hybrid",
+    "description": "Mid-size Sedan - Official Honda USA 2022 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2022 Honda Accord Owner's Manual",
+        "relativeFilePath": "honda/honda_accord_2022_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://techinfo.honda.com/rjanisis/pubs/OM/AH/ATVA2222OM/enu/ATVA2222OM.PDF"
+      }
+    ]
+  },
+  {
+    "brand": "Honda",
+    "model": "Civic",
+    "year": 2022,
+    "fuelType": "Gasoline",
+    "description": "Compact Sedan - Official Honda USA 2022 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2022 Honda Civic Owner's Manual",
+        "relativeFilePath": "honda/honda_civic_2022_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://techinfo.honda.com/rjanisis/pubs/OM/AH/AT202222OM/enu/AT202222OM.PDF"
+      }
+    ]
+  },
+  {
+    "brand": "Kia",
+    "model": "Forte",
+    "year": 2023,
+    "fuelType": "Gasoline",
+    "description": "Compact Sedan - Official Kia Canada 2023 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2023 Kia Forte Owner's Manual",
+        "relativeFilePath": "kia/kia_forte_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.kia.ca/content/dam/marketing/documents/en/owners/2023/23-forte.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Kia",
+    "model": "Sorento",
+    "year": 2023,
+    "fuelType": "Gasoline / Hybrid / Plug-In Hybrid",
+    "description": "Mid-size SUV - Official Kia Canada 2023 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2023 Kia Sorento Owner's Manual",
+        "relativeFilePath": "kia/kia_sorento_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.kia.ca/content/dam/marketing/documents/en/owners/2023/23-sorento.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Kia",
+    "model": "Sportage",
+    "year": 2023,
+    "fuelType": "Gasoline / Hybrid",
+    "description": "Compact SUV - Official Kia Canada 2023 Owner's Manual",
+    "manuals": [
+      {
+        "title": "2023 Kia Sportage Owner's Manual",
+        "relativeFilePath": "kia/kia_sportage_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://www.kia.ca/content/dam/marketing/documents/en/owners/2023/23-sportage.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Citroen",
+    "model": "C3",
+    "year": 2017,
+    "fuelType": "Essence / Diesel",
+    "description": "Citadine - Guide d'utilisation officiel Citroen C3 (Edition 2017, FR)",
+    "manuals": [
+      {
+        "title": "Citroen C3 Guide d'utilisation (Edition 2017)",
+        "relativeFilePath": "citroen/citroen_c3_2017_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://service.citroen.com/ACddb/modeles/c3/eGuide_c3_c3n2_ed01-17_dag/pdfs/9999_9999_045_fr-FR.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Dacia",
+    "model": "Duster",
+    "year": 2023,
+    "fuelType": "Essence / GPL / Diesel",
+    "description": "SUV Compact - Notice d'utilisation officielle Dacia Duster (FR)",
+    "manuals": [
+      {
+        "title": "Dacia Duster Notice d'utilisation (NU 1271-13)",
+        "relativeFilePath": "dacia/dacia_duster_2023_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://cdn.group.renault.com/dac/fr/brochures/notices-utilisation/notice-utilisation-duster.pdf.asset.pdf/68e6c78154.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Dacia",
+    "model": "Sandero",
+    "year": 2022,
+    "fuelType": "Essence / GPL",
+    "description": "Citadine / Stepway / Logan / Jogger - Notice d'utilisation officielle Dacia (FR)",
+    "manuals": [
+      {
+        "title": "Dacia Sandero / Stepway / Logan / Jogger Notice d'utilisation",
+        "relativeFilePath": "dacia/dacia_sandero_2022_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://cdn.group.renault.com/dac/ch/dacia-new-cars/user-manuals/Handbuch-Dacia-Sandero-Stepway-Logan-Jogger-FR.pdf.asset.pdf/5d12d0e5fe.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Dacia",
+    "model": "Spring",
+    "year": 2024,
+    "fuelType": "Electric",
+    "description": "Citadine Electrique - Notice d'utilisation officielle Dacia Spring Electric (FR)",
+    "manuals": [
+      {
+        "title": "Dacia Spring Electric Notice d'utilisation (NU 1489-1)",
+        "relativeFilePath": "dacia/dacia_spring_2024_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://cdn.group.renault.com/dac/fr/brochures/notices-utilisation/Notice%20utilisation%20Nouvelle%20Spring.pdf.asset.pdf/cf84c6683f.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Peugeot",
+    "model": "208",
+    "year": 2020,
+    "fuelType": "Essence / Diesel / Electrique",
+    "description": "Citadine - Guide d'utilisation officiel Peugeot 208 (Edition 2020, FR)",
+    "manuals": [
+      {
+        "title": "Peugeot 208 Guide d'utilisation (Edition 2020)",
+        "relativeFilePath": "peugeot/peugeot_208_2020_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://public.servicebox.peugeot.com/APddb/modeles/208.p2/eGuide_p21_ed01-20/pdfs/9999_9999_458_fr-FR.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Peugeot",
+    "model": "2008",
+    "year": 2019,
+    "fuelType": "Essence / Diesel / Electrique",
+    "description": "SUV Compact - Guide d'utilisation officiel Peugeot 2008 (Edition 2019, FR)",
+    "manuals": [
+      {
+        "title": "Peugeot 2008 Guide d'utilisation (Edition 2019)",
+        "relativeFilePath": "peugeot/peugeot_2008_2019_owners_manual_fr.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "fr",
+        "officialSourceUrl": "https://public.servicebox.peugeot.com/APddb/modeles/2008.p2/eGuide_p24_ed01-19/pdfs/9999_9999_288_fr-FR.pdf"
+      }
+    ]
+  },
+  {
+    "brand": "Peugeot",
+    "model": "308",
+    "year": 2023,
+    "fuelType": "Gasoline / Diesel / Plug-In Hybrid",
+    "description": "Compact Hatchback - Official Peugeot 308 Owner's Handbook (2023 Edition, EN)",
+    "manuals": [
+      {
+        "title": "Peugeot 308 Owner's Handbook (2023 Edition)",
+        "relativeFilePath": "peugeot/peugeot_308_2023_owners_manual_en.pdf",
+        "documentType": "OWNERS_MANUAL",
+        "language": "en",
+        "officialSourceUrl": "https://public.servicebox.peugeot.com/APddb/modeles/308.p5/eGuide_p512_ed01-23_dag/pdfs/9999_9999_482_en-GB.pdf"
       }
     ]
   }

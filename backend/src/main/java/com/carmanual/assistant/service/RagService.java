@@ -2,6 +2,7 @@ package com.carmanual.assistant.service;
 
 import com.carmanual.assistant.dto.ChatRequest;
 import com.carmanual.assistant.dto.ChatResponse;
+import com.carmanual.assistant.dto.RagProbeResponse;
 import com.carmanual.assistant.dto.SourceReferenceDto;
 import com.carmanual.assistant.entity.*;
 import com.carmanual.assistant.repository.ManualRepository;
@@ -224,6 +225,99 @@ public class RagService {
                 rawAnswer.trim(),
                 true,
                 safetyWarning,
+                sources,
+                latencyMs,
+                Instant.now()
+        );
+    }
+
+    /**
+     * Executes the exact production RAG pipeline (sanitization, strict vehicle vector search,
+     * system prompt, LLM generation, safety guardrails) in a side-effect-free evaluation mode:
+     * - Does NOT create or pollute user chat conversations in PostgreSQL.
+     * - Returns full retrieved chunk texts (not UI-truncated excerpts) so RAGAS metrics
+     *   evaluate the exact document passages provided to the LLM.
+     */
+    public RagProbeResponse evaluateQuestion(Long vehicleId, String rawQuestion) {
+        long startNanos = System.nanoTime();
+
+        Vehicle vehicle = vehicleService.findEntityById(vehicleId);
+        String cleanQuestion = safetyGuardService.sanitizeQuestion(rawQuestion);
+
+        if (safetyGuardService.containsPromptInjection(cleanQuestion)) {
+            throw new IllegalArgumentException("Question rejected by security policy: prompt injection pattern detected.");
+        }
+
+        long indexedManuals = manualRepository.countByVehicleIdAndStatus(vehicle.getId(), ManualStatus.INDEXED);
+        if (indexedManuals == 0) {
+            String refusal = "No official manual has been indexed yet for " + vehicle.getDisplayName()
+                    + ". Please run the corpus ingestion pipeline before querying this vehicle.";
+            return buildProbeResponse(vehicle, cleanQuestion, refusal, false, List.of(), List.of(), startNanos);
+        }
+
+        List<Document> retrievedChunks = vectorStoreService.searchRelevantChunks(cleanQuestion, vehicle);
+        if (retrievedChunks.isEmpty()) {
+            log.info("[RAG-EVAL] No chunks met similarity threshold for vehicle={} question='{}'",
+                    vehicle.getDisplayName(), cleanQuestion);
+            return buildProbeResponse(
+                    vehicle, cleanQuestion, buildNotFoundMessage(vehicle, cleanQuestion),
+                    false, List.of(), List.of(), startNanos
+            );
+        }
+
+        List<String> fullContexts = retrievedChunks.stream()
+                .map(Document::getText)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .toList();
+        List<SourceReferenceDto> sources = mapToSourceReferences(retrievedChunks);
+        String formattedContext = buildFormattedContext(retrievedChunks);
+
+        PromptTemplate systemTemplate = new PromptTemplate(SYSTEM_PROMPT_TEMPLATE);
+        String systemMessage = systemTemplate.render(Map.of(
+                "vehicleDisplayName", vehicle.getDisplayName(),
+                "context", formattedContext
+        ));
+
+        String rawAnswer = chatClient.prompt()
+                .system(systemMessage)
+                .user(cleanQuestion)
+                .call()
+                .content();
+
+        if (rawAnswer == null || rawAnswer.isBlank()
+                || rawAnswer.contains(NOT_FOUND_MARKER)
+                || rawAnswer.contains(NOT_FOUND_PHRASE)) {
+            return buildProbeResponse(
+                    vehicle, cleanQuestion, buildNotFoundMessage(vehicle, cleanQuestion),
+                    false, fullContexts, sources, startNanos
+            );
+        }
+
+        return buildProbeResponse(
+                vehicle, cleanQuestion, rawAnswer.trim(),
+                true, fullContexts, sources, startNanos
+        );
+    }
+
+    private RagProbeResponse buildProbeResponse(Vehicle vehicle,
+                                                String question,
+                                                String answer,
+                                                boolean grounded,
+                                                List<String> fullContexts,
+                                                List<SourceReferenceDto> sources,
+                                                long startNanos) {
+        String safetyWarning = safetyGuardService.buildSafetyWarning(question, answer);
+        long latencyMs = (System.nanoTime() - startNanos) / 1_000_000L;
+        return new RagProbeResponse(
+                vehicle.getId(),
+                vehicle.getDisplayName(),
+                question,
+                answer,
+                grounded,
+                safetyWarning,
+                fullContexts,
                 sources,
                 latencyMs,
                 Instant.now()

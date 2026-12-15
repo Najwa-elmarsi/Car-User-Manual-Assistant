@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-14T17:30:59.226128+00:00",
+  "backend_url": "http://localhost:8082/api",
+  "judge_llm": "ollama/llama3.2:3b",
+  "judge_embeddings": "ollama/nomic-embed-text",
+  "total_dataset_samples": 20,
+  "evaluated_samples": 1,
+  "skipped_unindexed": [],
+  "aggregate_metrics": {
+    "faithfulness": null,
+    "answer_relevancy": 0.9411,
+    "context_precision": null,
+    "context_recall": 1.0
+  },
+  "overall_score": 0.9738,
+  "global_score_weights": {
+    "faithfulness": 0.3,
+    "context_recall": 0.25,
+    "context_precision": 0.25,
+    "answer_relevancy": 0.2
+  },
+  "global_score_formula": "0.30×Faithfulness + 0.25×ContextRecall + 0.25×ContextPrecision + 0.20×AnswerRelevancy",
+  "difficulty_breakdown": {
+    "simple": {
+      "count": 1,
+      "faithfulness": null,
+      "answer_relevancy": 0.9411,
+      "context_precision": null,
+      "context_recall": 1.0,
+      "overall_score": 0.9738
+    }
+  },
+  "interpretations": {
+    "faithfulness": "Niveau Indisponible : mesure si chaque affirmation de la réponse est strictement soutenue par les passages du manuel récupérés.",
+    "answer_relevancy": "Niveau Solide : mesure l'adéquation directe entre la question posée et la réponse générée par le LLM.",
+    "context_precision": "Niveau Indisponible : évalue la proportion et le rang des passages véritablement pertinents dans le Top-K ChromaDB.",
+    "context_recall": "Niveau Solide : vérifie si l'ensemble des faits clés de la référence ont bien été retrouvés dans ChromaDB."
+  },
+  "weak_points": [],
+  "summary": "Campagne RAGAS exécutée sur 1 question(s) métier avec un score global pondéré de 97.4%. Faithfulness=None, Answer Relevancy=0.9411, Context Precision=None, Context Recall=1.0.",
+  "samples": [
+    {
+      "id": "RAGAS-01",
+      "difficulty": "simple",
+      "category": "roadside_phone",
+      "vehicle": "Hyundai 2022 Lineup (Warranty & Maintenance) (2022)",
+      "question": "What toll-free phone number should a customer call for Hyundai Roadside Assistance, and when and where is the service available?",
+      "reference": "Customers should call the toll-free Hyundai Roadside Assistance number 1-800-243-7766. The service is available 24 hours a day, 365 days a year, in all 50 U.S. states and Canada.",
+      "expected_pages": [
+        7
+      ],
+      "answer": "**Answer:**\nThe toll-free phone number for Hyundai Roadside Assistance is 1-800-243-7766.\n\n**Details:**\nThis number is available 24 hours a day, 365 days a year, in all 50 states and Canada.\n\n**Source:**\nHyundai Roadside Assistance Program, as stated in the 2022 Hyundai Owner's Handbook & Warranty Information, Manual Excerpt 1, Page 7, Section 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM.",
+      "grounded": true,
+      "latency_ms": 181030,
+      "retrieved_contexts": [
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nHYUNDAI ROADSIDE ASSISTANCE PROGRAM TO RECEIVE ASSISTANCE CALL 1-800-243-7766\n\nThe Hyundai Roadside Assistance Program reflects Hyundai’s A toll-free call to the Hyundai Roadside Assistance line will provide you\ncommitment to your complete satisfaction with the Hyundai ownership with assistance for various Roadside Events. See \"Coverage\" section\nexperience. It is available to you in all 50 states and Canada, 24 hours a for details on program coverage. To receive Roadside Assistance, call\nday, 365 days a year. the Hyundai Roadside Assistance Program phone number, and provide\na representative with the following:\n60 MONTHS/UNLIMITED MILES COVERAGE\nRoadside Assistance is provided on all new 2022 model Hyundai o Your Name\n\nvehicles from the date the vehicle is delivered to the frst retail buyer o V ehicle Identification Number (VIN) located on the driver’s side\n\nor otherwise put into use (in-service date), whichever is earlier, for a dashboard\n\nperiod of 60 months/unlimited miles. o Vehicle Mileage\no Vehicle Location\no Description of your vehicle’s problem\n\n5\n\nHyundai USA ALL 22MY(Main)210201.indd 5 2021-02-01 �� 2:50:17S\nE\nC\nT\nIO\nN\n2",
+        "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM\n\nCOVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or\n\nThe Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the disablement is a\n\nfollowing services: warrantable issue, please contact the Hyundai Customer Care's toll\nfree number at 1-800-633-5151 to request reimbursement.\n\no N ational Hyundai Dealership Locator Service provides you with the o E xamples of non-warranty related tows would include accidents or\n\nlocation or phone number of Hyundai Dealerships or Authorized any other tow incident that is not the result of a defect in materials\n\nService Facilities in the United States. or workmanship.\n\no Roadside Events are defned as either: o T rip Interruption Benefit: In the event a warrantable mechanical\n\n1. T owing: Transport for your vehicle to the nearest Hyundai disablement occurs more than 150 miles away from home, and your\n\nDealership or Authorized Service Facility, in the unlikely event vehicle is disabled overnight due to a repair in process, Hyundai\n\nyour vehicle is inoperable, or Roadside Assistance will reimburse you for reasonable expenses for\n\n2. Roadside Services: meals, lodging, or alternate transportation. Trip Interruption Benefit\n\n- Dead Battery/Jump Start is limited to $100 per day, subject to a three-day maximum limit per\n\n- F lat Tire Change incident.\n\n( except vehicles that have been supplied with the Tire o\tIncidental or Consequential Damages associated with a vehicle\n\nMobility Kit instead of a spare tire) failure, including without limitation loss of time; inconvenience;\n\n- Lock Out Service (keys locked in car) cost of transportation; telephone calls and lodging; loss of personal\n\n- G as Delivery (up to three gallons, where permissible, at no or commercial property; loss of pay or revenue; and loss of use of\n\ncharge when you run out) the vehicle, are not covered under this Program.\n\n6\n\nHyundai USA ALL 22MY(Main)210201.indd 6 2021-02-01 �� 2:50:17 SECTION 2",
+        "SECTION 3 CONSUMER INFORMATION\n\nHYUNDAI’S CONSUMER ASSISTANCE PROCESS 2) S hould you require additional assistance, speak with the Service\n\nHyundai is dedicated to achieving the highest level of consumer Manager or General Manager at the dealership.\n\nsatisfaction with our product through quality design and workmanship 3) A fter consulting with your dealership, if you feel additional\n\nand customer service. Your Hyundai dealership is in the best position to clarifcation or help is needed, write or call Hyundai Customer Care :\n\nassist you with your sales, service or parts needs.\nHyundai Customer Care\n\nIn the event you have a concern with your vehicle, being able to PO Box 20850\n\nprovide the information below will be helpful in seeking assistance: Fountain Valley, CA 92728\n1-800-633-5151\n\n- Name and address Consumeraffairs@hmausa.com\n\n- Vehicle model and model year\n- Date of purchase Hyundai Customer Care representatives are available Monday through\n\n- Vehicle Identifcation Number Friday, between the hours of 6:00 AM and 5:00 PM PST and Saturday\n\n(a 17-Digit number found on driver’s side dashboard) between 6:30 AM and 3:00 PM PST (English). For Hyundai Customer\n\n- Current mileage Care assistance in Spanish or Korean, representatives are available\n\n- Selling and servicing dealership Monday through Friday between 6:30 AM and 3:00 PM PST. They are\n\n- Service history of your vehicle prepared to answer any questions regarding your Hyundai, and may\n\n- Brief description of concern also provide assistance in getting your concern resolved through the\n\n- Day/evening telephone number dealership.\n\n- What you are seeking\n\nWe recommend you use the following steps to resolve your vehicle's\nperformance or servicing concerns:\n\n1) F irst, speak to the Service Advisor at the dealership. This person is in\nthe best position to respond to your concerns.\n\n8\n\nHyundai USA ALL 22MY(Main)210201.indd 8 2021-02-01 �� 2:50:17 SECTION 3"
+      ],
+      "sources": [
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 7,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.8589087128639221,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM HYUNDAI ROADSIDE ASSISTANCE PROGRAM TO RECEIVE ASSISTANCE CALL 1-800-243-7766 The Hyundai Roadside Assistance Program reflects Hyundai’s A toll-free call to the Hyundai Roadside Assistance li..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 8,
+          "section": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM",
+          "language": "en",
+          "similarityScore": 0.8111439943313599,
+          "excerpt": "SECTION 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM COVERAGE o I f your vehicle has been diagnosed by Hyundai Dealership or The Hyundai Roadside Assistance Program provides you with the Authorized Service Facility and if the reason for the dis..."
+        },
+        {
+          "documentId": 7,
+          "manualTitle": "2022 Hyundai Owner's Handbook & Warranty Information",
+          "fileName": "hyundai_2022_owners_handbook_warranty_en.pdf",
+          "pageNumber": 10,
+          "section": "SECTION 3 CONSUMER INFORMATION",
+          "language": "en",
+          "similarityScore": 0.8035643100738525,
+          "excerpt": "SECTION 3 CONSUMER INFORMATION HYUNDAI’S CONSUMER ASSISTANCE PROCESS 2) S hould you require additional assistance, speak with the Service Hyundai is dedicated to achieving the highest level of consumer Manager or General Manager at the d..."
+        }
+      ],
+      "metrics": {
+        "faithfulness": null,
+        "answer_relevancy": 0.9411,
+        "context_precision": null,
+        "context_recall": 1.0
+      }
+    }
+  ]
+}

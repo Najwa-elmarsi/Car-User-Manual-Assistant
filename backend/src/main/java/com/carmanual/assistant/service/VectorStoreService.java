@@ -34,13 +34,44 @@ public class VectorStoreService {
         if (documents == null || documents.isEmpty()) {
             return;
         }
-        // Batch writes to avoid overloading ChromaDB / embedding API payloads on large 500-page manuals
-        int batchSize = 50;
+        // Small batches (15) prevent Ollama runner EOF/OOM on CPU and keep cloud embeddings fast
+        int batchSize = 15;
         for (int i = 0; i < documents.size(); i += batchSize) {
             int end = Math.min(i + batchSize, documents.size());
             List<Document> batch = documents.subList(i, end);
-            vectorStore.add(batch);
-            log.debug("Indexed batch {}-{} / {} chunks in ChromaDB", i + 1, end, documents.size());
+            addBatchWithRetry(batch, i + 1, end, documents.size());
+        }
+    }
+
+    private void addBatchWithRetry(List<Document> batch, int from, int to, int total) {
+        int maxAttempts = 5;
+        long backoffMs = 3_000L;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                vectorStore.add(batch);
+                log.debug("Indexed batch {}-{} / {} chunks in ChromaDB", from, to, total);
+                return;
+            } catch (RuntimeException ex) {
+                String msg = ex.getMessage() != null ? ex.getMessage() : "";
+                boolean retryable = msg.contains("429") || msg.contains("RESOURCE_EXHAUSTED")
+                        || msg.contains("503") || msg.contains("500") || msg.contains("timed out")
+                        || msg.contains("EOF") || msg.contains("Connection reset");
+                if (!retryable || attempt == maxAttempts) {
+                    throw ex;
+                }
+                log.warn("Transient embedding error on batch {}-{} (attempt {}/{}): {}. Retrying in {}ms...",
+                        from, to, attempt, maxAttempts, msg, backoffMs);
+                sleepQuietly(backoffMs);
+                backoffMs = Math.min(backoffMs * 2, 30_000L);
+            }
+        }
+    }
+
+    private void sleepQuietly(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException ie) {
+            Thread.currentThread().interrupt();
         }
     }
 

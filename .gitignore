@@ -28,3 +28,9 @@ chroma-data/
 postgres-data/
 .DS_Store
 Thumbs.db
+
+# Python / Evaluation virtual environment
+.venv/
+**/.venv/
+__pycache__/
+*.pyc

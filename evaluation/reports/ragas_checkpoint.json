@@ -1,0 +1,122 @@
+{
+  "RAGAS-01": {
+    "faithfulness": 0.8333,
+    "answer_relevancy": 0.9411,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-02": {
+    "faithfulness": 0.8,
+    "answer_relevancy": 0.9845,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-03": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.8969,
+    "context_precision": 0.3333,
+    "context_recall": 1.0
+  },
+  "RAGAS-04": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.9711,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-05": {
+    "faithfulness": 0.5,
+    "answer_relevancy": 0.9431,
+    "context_precision": 0.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-06": {
+    "faithfulness": 0.8333,
+    "answer_relevancy": 0.9429,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-07": {
+    "faithfulness": 0.6,
+    "answer_relevancy": 1.0,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-08": {
+    "faithfulness": 0.5,
+    "answer_relevancy": 0.9188,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-09": {
+    "faithfulness": 0.6,
+    "answer_relevancy": 0.93,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-10": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.8692,
+    "context_precision": 0.5833,
+    "context_recall": 1.0
+  },
+  "RAGAS-11": {
+    "faithfulness": 1.0,
+    "answer_relevancy": 0.9282,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-12": {
+    "faithfulness": 0.4545,
+    "answer_relevancy": 0.9629,
+    "context_precision": 0.0,
+    "context_recall": 0.0
+  },
+  "RAGAS-13": {
+    "faithfulness": 0.25,
+    "answer_relevancy": 0.8755,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-14": {
+    "faithfulness": 0.3333,
+    "answer_relevancy": 0.9414,
+    "context_precision": 1.0,
+    "context_recall": 0.5
+  },
+  "RAGAS-15": {
+    "faithfulness": 0.75,
+    "answer_relevancy": 0.8839,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-16": {
+    "faithfulness": 0.6667,
+    "answer_relevancy": 0.9047,
+    "context_precision": 1.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-17": {
+    "faithfulness": 0.6667,
+    "answer_relevancy": 0.884,
+    "context_precision": 0.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-18": {
+    "faithfulness": 0.8889,
+    "answer_relevancy": 0.8437,
+    "context_precision": 0.0,
+    "context_recall": 1.0
+  },
+  "RAGAS-19": {
+    "faithfulness": 0.8182,
+    "answer_relevancy": 0.9123,
+    "context_precision": 0.5,
+    "context_recall": 1.0
+  },
+  "RAGAS-20": {
+    "faithfulness": 0.4,
+    "answer_relevancy": 0.9059,
+    "context_precision": 1.0,
+    "context_recall": 0.5
+  }
+}

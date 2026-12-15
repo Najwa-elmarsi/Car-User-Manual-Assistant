@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
+  FlatList,
   Linking,
   RefreshControl,
   ScrollView,
@@ -8,7 +10,6 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -16,7 +17,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { extractApiErrorMessage, manualApi, vehicleApi } from '../services/api';
 import { useSelectedVehicle } from '../context/VehicleContext';
 import { Manual, Vehicle } from '../types';
-import { Colors, Layout, Shadows } from '../theme/colors';
+import { Colors, Radius, Shadows, Spacing } from '../theme/colors';
+import { triggerLightImpact, triggerSelectionHaptic } from '../utils/haptics';
 
 interface EnrichedManual extends Manual {
   vehicle?: Vehicle;
@@ -29,8 +31,6 @@ const LANGUAGE_LABELS: Record<string, string> = {
 
 export const ManualLibraryScreen: React.FC = () => {
   const navigation = useNavigation<any>();
-  const { width } = useWindowDimensions();
-  const isWide = width >= Layout.desktopBreakpoint;
   const { setSelectedVehicle } = useSelectedVehicle();
 
   const [manuals, setManuals] = useState<EnrichedManual[]>([]);
@@ -89,6 +89,20 @@ export const ManualLibraryScreen: React.FC = () => {
     [manuals]
   );
 
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 ||
+    selectedBrand !== 'ALL' ||
+    selectedYear !== 'ALL' ||
+    selectedLang !== 'ALL';
+
+  const resetFilters = () => {
+    triggerSelectionHaptic();
+    setSearchQuery('');
+    setSelectedBrand('ALL');
+    setSelectedYear('ALL');
+    setSelectedLang('ALL');
+  };
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return manuals.filter((m) => {
@@ -111,15 +125,26 @@ export const ManualLibraryScreen: React.FC = () => {
   }, [manuals, searchQuery, selectedBrand, selectedYear, selectedLang]);
 
   const handleAskWithManual = (item: EnrichedManual) => {
+    triggerLightImpact();
     if (item.vehicle) {
       setSelectedVehicle(item.vehicle);
     }
     navigation.navigate('ChatTab');
   };
 
-  const handleOpenManual = (item: EnrichedManual) => {
-    if (item.officialSourceUrl) {
-      Linking.openURL(item.officialSourceUrl);
+  const handleOpenManual = async (item: EnrichedManual) => {
+    if (!item.officialSourceUrl) {
+      return;
+    }
+    try {
+      const supported = await Linking.canOpenURL(item.officialSourceUrl);
+      if (!supported) {
+        Alert.alert('Unable to Open Link', 'No application can open this PDF URL on your device.');
+        return;
+      }
+      await Linking.openURL(item.officialSourceUrl);
+    } catch {
+      Alert.alert('Unable to Open Link', 'Could not launch the official manual link.');
     }
   };
 
@@ -133,59 +158,69 @@ export const ManualLibraryScreen: React.FC = () => {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.scrollContent}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={() => {
-            setRefreshing(true);
-            loadLibrary();
-          }}
-        />
-      }
-    >
-      <View style={styles.inner}>
-        {/* Header */}
-        <View style={styles.pageHeader}>
-          <Text style={styles.kicker}>MANUAL LIBRARY</Text>
-          <Text style={styles.pageTitle}>Official Car User Manuals</Text>
-          <Text style={styles.pageSubtitle}>
-            Explore the curated manufacturer PDF manuals powering the RAG knowledge base. Filter by
-            brand, model, year, or language.
-          </Text>
-        </View>
+    <View style={styles.container}>
+      <FlatList
+        data={filtered}
+        keyExtractor={(item) => item.id.toString()}
+        contentContainerStyle={styles.listContent}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => {
+              setRefreshing(true);
+              loadLibrary();
+            }}
+            tintColor={Colors.accent}
+            colors={[Colors.accent]}
+          />
+        }
+        ListHeaderComponent={
+          <View style={styles.headerWrapper}>
+            {/* Search Input */}
+            <View style={[styles.searchRow, Shadows.card]}>
+              <Ionicons name="search-outline" size={18} color={Colors.textMuted} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search manuals by brand, model, or PDF..."
+                placeholderTextColor={Colors.textSubtle}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                returnKeyType="search"
+                autoCorrect={false}
+                testID="manual-library-search-input"
+              />
+              {searchQuery.length > 0 && (
+                <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={10}>
+                  <Ionicons name="close-circle" size={18} color={Colors.textSubtle} />
+                </TouchableOpacity>
+              )}
+            </View>
 
-        {/* Search & Filters */}
-        <View style={[styles.filterCard, Shadows.card]}>
-          <View style={styles.searchRow}>
-            <Ionicons name="search-outline" size={18} color={Colors.textMuted} />
-            <TextInput
-              style={styles.searchInput}
-              placeholder="Search manuals by brand, model, year, or PDF filename..."
-              placeholderTextColor={Colors.textSubtle}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-              testID="manual-library-search-input"
-            />
-            {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={18} color={Colors.textSubtle} />
-              </TouchableOpacity>
-            )}
-          </View>
-
-          <View style={[styles.filtersWrap, isWide && styles.filtersWrapWide]}>
+            {/* Horizontal Filter Strips */}
             {brands.length > 0 && (
               <View style={styles.filterGroup}>
                 <Text style={styles.filterLabel}>Brand</Text>
-                <View style={styles.chipRow}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
                   <TouchableOpacity
                     style={[styles.chip, selectedBrand === 'ALL' && styles.chipActive]}
-                    onPress={() => setSelectedBrand('ALL')}
+                    onPress={() => {
+                      triggerSelectionHaptic();
+                      setSelectedBrand('ALL');
+                    }}
                   >
-                    <Text style={[styles.chipText, selectedBrand === 'ALL' && styles.chipTextActive]}>
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedBrand === 'ALL' && styles.chipTextActive,
+                      ]}
+                    >
                       All
                     </Text>
                   </TouchableOpacity>
@@ -193,28 +228,46 @@ export const ManualLibraryScreen: React.FC = () => {
                     <TouchableOpacity
                       key={brand}
                       style={[styles.chip, selectedBrand === brand && styles.chipActive]}
-                      onPress={() => setSelectedBrand(brand)}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSelectedBrand(brand);
+                      }}
                     >
                       <Text
-                        style={[styles.chipText, selectedBrand === brand && styles.chipTextActive]}
+                        style={[
+                          styles.chipText,
+                          selectedBrand === brand && styles.chipTextActive,
+                        ]}
                       >
                         {brand}
                       </Text>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </ScrollView>
               </View>
             )}
 
-            {years.length > 0 && (
+            {years.length > 1 && (
               <View style={styles.filterGroup}>
-                <Text style={styles.filterLabel}>Year</Text>
-                <View style={styles.chipRow}>
+                <Text style={styles.filterLabel}>Model Year</Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
                   <TouchableOpacity
                     style={[styles.chip, selectedYear === 'ALL' && styles.chipActive]}
-                    onPress={() => setSelectedYear('ALL')}
+                    onPress={() => {
+                      triggerSelectionHaptic();
+                      setSelectedYear('ALL');
+                    }}
                   >
-                    <Text style={[styles.chipText, selectedYear === 'ALL' && styles.chipTextActive]}>
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedYear === 'ALL' && styles.chipTextActive,
+                      ]}
+                    >
                       All
                     </Text>
                   </TouchableOpacity>
@@ -222,26 +275,46 @@ export const ManualLibraryScreen: React.FC = () => {
                     <TouchableOpacity
                       key={yr}
                       style={[styles.chip, selectedYear === yr && styles.chipActive]}
-                      onPress={() => setSelectedYear(yr)}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSelectedYear(yr);
+                      }}
                     >
-                      <Text style={[styles.chipText, selectedYear === yr && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedYear === yr && styles.chipTextActive,
+                        ]}
+                      >
                         {yr}
                       </Text>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </ScrollView>
               </View>
             )}
 
             {languages.length > 1 && (
               <View style={styles.filterGroup}>
                 <Text style={styles.filterLabel}>Language</Text>
-                <View style={styles.chipRow}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipRow}
+                >
                   <TouchableOpacity
                     style={[styles.chip, selectedLang === 'ALL' && styles.chipActive]}
-                    onPress={() => setSelectedLang('ALL')}
+                    onPress={() => {
+                      triggerSelectionHaptic();
+                      setSelectedLang('ALL');
+                    }}
                   >
-                    <Text style={[styles.chipText, selectedLang === 'ALL' && styles.chipTextActive]}>
+                    <Text
+                      style={[
+                        styles.chipText,
+                        selectedLang === 'ALL' && styles.chipTextActive,
+                      ]}
+                    >
                       All
                     </Text>
                   </TouchableOpacity>
@@ -249,173 +322,176 @@ export const ManualLibraryScreen: React.FC = () => {
                     <TouchableOpacity
                       key={lang}
                       style={[styles.chip, selectedLang === lang && styles.chipActive]}
-                      onPress={() => setSelectedLang(lang)}
+                      onPress={() => {
+                        triggerSelectionHaptic();
+                        setSelectedLang(lang);
+                      }}
                     >
-                      <Text style={[styles.chipText, selectedLang === lang && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          selectedLang === lang && styles.chipTextActive,
+                        ]}
+                      >
                         {LANGUAGE_LABELS[lang] || lang.toUpperCase()}
                       </Text>
                     </TouchableOpacity>
                   ))}
-                </View>
+                </ScrollView>
               </View>
             )}
+
+            {error ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{error}</Text>
+                <TouchableOpacity style={styles.retryBtn} onPress={loadLibrary}>
+                  <Text style={styles.retryText}>Retry</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
+            <View style={styles.countRow}>
+              <Text style={styles.countText}>
+                {filtered.length} official manual(s)
+              </Text>
+              {hasActiveFilters && (
+                <TouchableOpacity onPress={resetFilters} hitSlop={8}>
+                  <Text style={styles.resetText}>Reset filters</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
-        </View>
-
-        {error ? (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity style={styles.retryBtn} onPress={loadLibrary}>
-              <Text style={styles.retryText}>Retry</Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
-
-        <Text style={styles.countText}>
-          {filtered.length} official manual(s) found
-        </Text>
-
-        {/* Manual Cards Grid */}
-        {filtered.length === 0 ? (
+        }
+        ListEmptyComponent={
           <View style={styles.emptyBox}>
             <Ionicons name="library-outline" size={38} color={Colors.textSubtle} />
             <Text style={styles.emptyTitle}>No manuals match your filters</Text>
             <Text style={styles.emptySubtitle}>
               Adjust your brand, year, or search filter to explore available manufacturer manuals.
             </Text>
+            {hasActiveFilters && (
+              <TouchableOpacity style={styles.emptyResetBtn} onPress={resetFilters}>
+                <Text style={styles.emptyResetText}>Reset Filters</Text>
+              </TouchableOpacity>
+            )}
           </View>
-        ) : (
-          <View style={[styles.grid, isWide && styles.gridWide]}>
-            {filtered.map((item) => {
-              const langCode = item.language.toLowerCase();
-              const isIndexed = item.status === 'INDEXED';
-              return (
-                <View
-                  key={item.id}
-                  style={[styles.card, Shadows.card, isWide && styles.cardWide]}
-                >
-                  {/* Top metadata row */}
-                  <View style={styles.cardHeader}>
-                    <View style={styles.brandBadge}>
-                      <Text style={styles.brandBadgeText}>
-                        {item.vehicle?.brand ?? 'Manufacturer'}
-                      </Text>
-                    </View>
-                    <View style={styles.headerBadgesRight}>
-                      {item.vehicle?.year ? (
-                        <View style={styles.yearChip}>
-                          <Text style={styles.yearChipText}>{item.vehicle.year}</Text>
-                        </View>
-                      ) : null}
-                      <View style={styles.langChip}>
-                        <Text style={styles.langChipText}>
-                          {LANGUAGE_LABELS[langCode] || item.language.toUpperCase()}
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-
-                  {/* Title & Model */}
-                  <Text style={styles.cardModel}>
-                    {item.vehicle ? `${item.vehicle.brand} ${item.vehicle.model}` : item.title}
+        }
+        renderItem={({ item }) => {
+          const langCode = item.language.toLowerCase();
+          const isIndexed = item.status === 'INDEXED';
+          return (
+            <View style={[styles.card, Shadows.card]}>
+              <View style={styles.cardHeader}>
+                <View style={styles.brandBadge}>
+                  <Text style={styles.brandBadgeText}>
+                    {item.vehicle?.brand ?? 'Manufacturer'}
                   </Text>
-                  <Text style={styles.cardTitle} numberOfLines={2}>
-                    {item.title}
-                  </Text>
-
-                  {/* PDF filename pill */}
-                  <View style={styles.pdfRow}>
-                    <Ionicons name="document-text-outline" size={14} color={Colors.accent} />
-                    <Text style={styles.pdfName} numberOfLines={1}>
-                      {item.fileName}
+                </View>
+                <View style={styles.headerBadgesRight}>
+                  {item.vehicle?.year ? (
+                    <View style={styles.yearChip}>
+                      <Text style={styles.yearChipText}>{item.vehicle.year}</Text>
+                    </View>
+                  ) : null}
+                  <View style={styles.langChip}>
+                    <Text style={styles.langChipText}>
+                      {LANGUAGE_LABELS[langCode] || item.language.toUpperCase()}
                     </Text>
                   </View>
-
-                  {/* Status & page info */}
-                  <View style={styles.statusRow}>
-                    <View
-                      style={[
-                        styles.statusPill,
-                        isIndexed ? styles.statusIndexed : styles.statusPending,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.statusPillText,
-                          isIndexed ? styles.textIndexed : styles.textPending,
-                        ]}
-                      >
-                        {isIndexed ? 'Indexed for AI' : item.status}
-                      </Text>
-                    </View>
-                    {item.pageCount ? (
-                      <Text style={styles.pagesText}>{item.pageCount} pages</Text>
-                    ) : null}
-                  </View>
-
-                  {/* Card Actions */}
-                  <View style={styles.cardActions}>
-                    {item.officialSourceUrl ? (
-                      <TouchableOpacity
-                        style={styles.openBtn}
-                        onPress={() => handleOpenManual(item)}
-                        activeOpacity={0.8}
-                      >
-                        <Ionicons name="open-outline" size={15} color={Colors.textPrimary} />
-                        <Text style={styles.openBtnText}>View Manual</Text>
-                      </TouchableOpacity>
-                    ) : null}
-                    <TouchableOpacity
-                      style={styles.askBtn}
-                      onPress={() => handleAskWithManual(item)}
-                      activeOpacity={0.85}
-                    >
-                      <Ionicons name="chatbubble-ellipses-outline" size={15} color="#FFFFFF" />
-                      <Text style={styles.askBtnText}>Ask AI</Text>
-                    </TouchableOpacity>
-                  </View>
                 </View>
-              );
-            })}
-          </View>
-        )}
-      </View>
-    </ScrollView>
+              </View>
+
+              <Text style={styles.cardModel}>
+                {item.vehicle ? `${item.vehicle.brand} ${item.vehicle.model}` : item.title}
+              </Text>
+              <Text style={styles.cardTitle} numberOfLines={2}>
+                {item.title}
+              </Text>
+
+              <View style={styles.pdfRow}>
+                <Ionicons name="document-text-outline" size={14} color={Colors.accent} />
+                <Text style={styles.pdfName} numberOfLines={1}>
+                  {item.fileName}
+                </Text>
+              </View>
+
+              <View style={styles.statusRow}>
+                <View
+                  style={[
+                    styles.statusPill,
+                    isIndexed ? styles.statusIndexed : styles.statusPending,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.statusPillText,
+                      isIndexed ? styles.textIndexed : styles.textPending,
+                    ]}
+                  >
+                    {isIndexed ? 'Indexed for AI' : item.status}
+                  </Text>
+                </View>
+                {item.pageCount ? (
+                  <Text style={styles.pagesText}>{item.pageCount} pages</Text>
+                ) : null}
+              </View>
+
+              <View style={styles.cardActions}>
+                {item.officialSourceUrl ? (
+                  <TouchableOpacity
+                    style={styles.openBtn}
+                    onPress={() => handleOpenManual(item)}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="open-outline" size={15} color={Colors.textPrimary} />
+                    <Text style={styles.openBtnText}>View PDF</Text>
+                  </TouchableOpacity>
+                ) : null}
+                <TouchableOpacity
+                  style={styles.askBtn}
+                  onPress={() => handleAskWithManual(item)}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="chatbubble-ellipses-outline" size={15} color="#FFFFFF" />
+                  <Text style={styles.askBtnText}>Ask AI</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        }}
+      />
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
-  scrollContent: { paddingVertical: 20, paddingHorizontal: 16, paddingBottom: 40 },
-  inner: { maxWidth: Layout.maxContentWidth, width: '100%', alignSelf: 'center', gap: 16 },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 10 },
-  statusText: { color: Colors.textSecondary, fontSize: 14 },
-  pageHeader: { gap: 4 },
-  kicker: { fontSize: 11, fontWeight: '700', color: Colors.accent, letterSpacing: 1 },
-  pageTitle: { fontSize: 26, fontWeight: '800', color: Colors.textPrimary, letterSpacing: -0.5 },
-  pageSubtitle: { fontSize: 14, color: Colors.textSecondary, lineHeight: 21 },
-  filterCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: 14,
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: Spacing.xxl,
+    gap: 10,
   },
+  statusText: { color: Colors.textSecondary, fontSize: 14 },
+  listContent: {
+    padding: Spacing.lg,
+    paddingBottom: Spacing.xxl,
+    gap: Spacing.md,
+  },
+  headerWrapper: { gap: Spacing.md, marginBottom: Spacing.xs },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: Colors.surfaceMuted,
-    borderRadius: 12,
+    backgroundColor: Colors.surface,
+    borderRadius: Radius.md,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    minHeight: 48,
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  searchInput: { flex: 1, fontSize: 14, color: Colors.textPrimary },
-  filtersWrap: { gap: 12 },
-  filtersWrapWide: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 },
+  searchInput: { flex: 1, fontSize: 14, color: Colors.textPrimary, paddingVertical: 10 },
   filterGroup: { gap: 6 },
   filterLabel: {
     fontSize: 11,
@@ -424,49 +500,63 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chipRow: { gap: 8, paddingVertical: 1 },
   chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: Colors.surfaceSubtle,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
   chipText: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary },
   chipTextActive: { color: '#FFFFFF' },
+  countRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   countText: { fontSize: 12, fontWeight: '600', color: Colors.textMuted },
-  grid: { gap: 14 },
-  gridWide: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
+  resetText: { fontSize: 12, fontWeight: '700', color: Colors.accent },
   card: {
     backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
     borderWidth: 1,
     borderColor: Colors.border,
     gap: 10,
   },
-  cardWide: { width: '48.8%', minWidth: 320 },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
   brandBadge: {
     backgroundColor: Colors.primary,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  brandBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
+  brandBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
   headerBadgesRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   yearChip: {
     backgroundColor: Colors.accentSoft,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   yearChipText: { color: Colors.accent, fontSize: 11, fontWeight: '700' },
   langChip: {
     backgroundColor: Colors.surfaceMuted,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderWidth: 1,
@@ -480,7 +570,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 7,
     backgroundColor: Colors.surfaceSubtle,
-    borderRadius: 8,
+    borderRadius: Radius.sm,
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderWidth: 1,
@@ -488,7 +578,12 @@ const styles = StyleSheet.create({
   },
   pdfName: { fontSize: 12, color: Colors.textSecondary, fontWeight: '500', flex: 1 },
   statusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  statusPill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, borderWidth: 1 },
+  statusPill: {
+    borderRadius: Radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderWidth: 1,
+  },
   statusIndexed: { backgroundColor: Colors.successBg, borderColor: Colors.successBorder },
   statusPending: { backgroundColor: Colors.warningBg, borderColor: Colors.warningBorder },
   statusPillText: { fontSize: 11, fontWeight: '700' },
@@ -499,7 +594,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     paddingTop: 10,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
   },
   openBtn: {
@@ -509,8 +604,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     backgroundColor: Colors.surfaceMuted,
-    paddingVertical: 10,
-    borderRadius: 10,
+    minHeight: 44,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -522,13 +617,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     backgroundColor: Colors.accent,
-    paddingVertical: 10,
-    borderRadius: 10,
+    minHeight: 44,
+    borderRadius: Radius.md,
   },
   askBtnText: { fontSize: 13, fontWeight: '700', color: '#FFFFFF' },
   errorBox: {
     backgroundColor: Colors.dangerBg,
-    borderRadius: 12,
+    borderRadius: Radius.md,
     padding: 14,
     borderWidth: 1,
     borderColor: Colors.dangerBorder,
@@ -539,11 +634,25 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     backgroundColor: Colors.danger,
     paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: Radius.sm,
   },
   retryText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
-  emptyBox: { alignItems: 'center', paddingVertical: 48, gap: 8 },
+  emptyBox: { alignItems: 'center', paddingVertical: 44, gap: 8 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
-  emptySubtitle: { fontSize: 13, color: Colors.textMuted, textAlign: 'center', maxWidth: 340 },
+  emptySubtitle: {
+    fontSize: 13,
+    color: Colors.textMuted,
+    textAlign: 'center',
+    paddingHorizontal: 24,
+    lineHeight: 19,
+  },
+  emptyResetBtn: {
+    marginTop: 6,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: Radius.sm,
+  },
+  emptyResetText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
 });

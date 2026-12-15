@@ -1,0 +1,9 @@
+﻿id,difficulty,category,vehicle,question,grounded,latency_ms,retrieved_context_count,retrieved_pages,expected_pages,faithfulness,answer_relevancy,context_precision,context_recall,sample_weighted_score,answer,reference
+RAGAS-01,simple,roadside_phone,Hyundai 2022 Lineup (Warranty & Maintenance) (2022),"What toll-free phone number should a customer call for Hyundai Roadside Assistance, and when and where is the service available?",True,181030,3,"7,8,10",7,1.0,0.9411,1.0,1.0,0.9882,"**Answer:**
+The toll-free phone number for Hyundai Roadside Assistance is 1-800-243-7766.
+
+**Details:**
+This number is available 24 hours a day, 365 days a year, in all 50 states and Canada.
+
+**Source:**
+Hyundai Roadside Assistance Program, as stated in the 2022 Hyundai Owner's Handbook & Warranty Information, Manual Excerpt 1, Page 7, Section 2 HYUNDAI ROADSIDE ASSISTANCE PROGRAM.","Customers should call the toll-free Hyundai Roadside Assistance number 1-800-243-7766. The service is available 24 hours a day, 365 days a year, in all 50 U.S. states and Canada."

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors } from '../theme/colors';
+import { Colors, Radius } from '../theme/colors';
 
 interface Props {
   vehicleLabel?: string;
@@ -47,7 +47,7 @@ export const TypingIndicator: React.FC<Props> = ({ vehicleLabel }) => {
           <Animated.View style={[styles.dot, { opacity: dot2 }]} />
           <Animated.View style={[styles.dot, { opacity: dot3 }]} />
         </View>
-        <Text style={styles.label}>
+        <Text style={styles.label} numberOfLines={2}>
           {vehicleLabel
             ? `Searching ${vehicleLabel} manual & verifying citations...`
             : 'Searching official manual & verifying sources...'}
@@ -61,8 +61,8 @@ const styles = StyleSheet.create({
   wrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
+    gap: 8,
+    paddingHorizontal: 14,
     paddingVertical: 8,
   },
   avatar: {
@@ -76,13 +76,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bubble: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     backgroundColor: Colors.surface,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    borderRadius: Radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
     borderWidth: 1,
     borderColor: Colors.border,
   },
@@ -98,8 +99,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accent,
   },
   label: {
+    flex: 1,
     fontSize: 12,
     color: Colors.textSecondary,
     fontWeight: '500',
+    lineHeight: 16,
   },
 });
